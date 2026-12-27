@@ -53,11 +53,9 @@
     isNormalUser = true;
     description = "NixOs";
     extraGroups = [ "networkmanager" "wheel" ];
-    packages = with pkgs; [ git neovim ];
   };
 
-  # Allow unfree packages
-  nixpkgs.config.allowUnfree = true;
+  # Shared settings (SSH, base packages, flakes, unfree) live in modules/common.nix.
 
   # List packages installed in system profile.
   # You can use https://search.nixos.org/ to find more packages (and options).
@@ -76,10 +74,6 @@
 
   # List services that you want to enable:
 
-  # Enable the OpenSSH daemon.
-  services.openssh.enable = true;
-  services.openssh.settings.PasswordAuthentication = false;
- 
   # Open ports in the firewall.
   # networking.firewall.allowedTCPPorts = [ ... ];
   # networking.firewall.allowedUDPPorts = [ ... ];
