@@ -21,13 +21,6 @@
   # networking.proxy.default = "http://user:password@proxy:port/";
   # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
 
-  # Define a user account. Don't forget to set a password with ‘passwd’.
-  users.users."nixos" = {
-    isNormalUser = true;
-    description = "NixOs";
-    extraGroups = [ "networkmanager" "wheel" ];
-  };
-
   # Shared settings live in modules/common.nix.
 
   # List packages installed in system profile.

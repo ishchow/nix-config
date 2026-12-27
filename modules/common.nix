@@ -36,6 +36,13 @@
     variant = "";
   };
 
+  # Same admin user on every machine.
+  users.users."nixos" = {
+    isNormalUser = true;
+    description = "NixOs";
+    extraGroups = [ "networkmanager" "wheel" ];
+  };
+
   # SSH: key-based login only.
   services.openssh.enable = true;
   services.openssh.settings.PasswordAuthentication = false;
