@@ -6,7 +6,8 @@ NixOS config for headless homelab servers, as a flake. Runs like an appliance: e
 - `flake.nix`: one `nixpkgs` input (`nixos-26.11`) and a `mkHost` helper. Each host is `mkHost "<name>"`, which loads `modules/common.nix` and `hosts/<name>/`.
 - `flake.lock`: pins nixpkgs. Change it only when you mean to upgrade.
 - `modules/common.nix`: shared by every host. Covers flakes, `allowUnfree`, base packages (git, just, neovim), NetworkManager, timezone and locale, keymap, the `nixos` user and OpenSSH (key login only).
-- `hosts/<name>/default.nix`: settings for one machine: hardware import, boot loader, `networking.hostName` and `system.stateVersion`.
+- `modules/services/<name>.nix`: one file per service. It sets the upstream NixOS `services.<name>` options directly, with no custom option layer. A host runs a service by importing its file.
+- `hosts/<name>/default.nix`: settings for one machine: hardware import, service imports, boot loader, `networking.hostName` and `system.stateVersion`.
 - `justfile`: shortcuts for building and applying the config.
 - `hosts/<name>/hardware-configuration.nix`: created by `nixos-generate-config`. Never edit it by hand.
 
@@ -35,6 +36,11 @@ just boot     # make it the boot default; takes effect on reboot
 1. On the new machine, run `nixos-generate-config` and copy its `hardware-configuration.nix` to `hosts/<name>/`.
 2. Create `hosts/<name>/default.nix` with that machine's boot loader, `hostName` and `stateVersion`.
 3. Add `<name> = mkHost "<name>";` to `nixosConfigurations` in `flake.nix`, run `git add`, then build.
+
+## Adding a service
+1. Create `modules/services/<name>.nix` and set the upstream `services.<name>` options there (`enable = true`, settings, `openFirewall` if needed).
+2. Add `../../modules/services/<name>.nix` to `imports` in each `hosts/<host>/default.nix` that should run it.
+3. Run `git add` on the new file, then `just check` and `just build`.
 
 ## Rules
 - Never use `sudo`. The user runs `test` and `switch`.
