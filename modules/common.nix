@@ -13,8 +13,13 @@
   environment.systemPackages = with pkgs; [
     git
     just
-    neovim
   ];
+
+  # Neovim, also set as $EDITOR (used by `just secrets`, git, etc.).
+  programs.neovim = {
+    enable = true;
+    defaultEditor = true;
+  };
 
   networking.networkmanager.enable = true;
 

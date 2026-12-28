@@ -52,5 +52,13 @@
         abort
       }
     '';
+
+    # FreshRSS (freshrss.nix) defines this site's routing; add TLS here.
+    # Caddy (2.10+) serves it with the wildcard cert above.
+    virtualHosts."rss.ishaat.party".extraConfig = ''
+      tls {
+        dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+      }
+    '';
   };
 }

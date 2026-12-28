@@ -19,6 +19,13 @@
               description = "Server health dashboard";
             };
           }
+          {
+            FreshRSS = {
+              icon = "freshrss.png";
+              href = "https://rss.ishaat.party";
+              description = "RSS reader";
+            };
+          }
         ];
       }
     ];
