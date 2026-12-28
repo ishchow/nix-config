@@ -1,10 +1,10 @@
 # Gatus: status page and uptime checks. https://gatus.io
+# Port 8080 stays closed; reach it via https://health.ishaat.party (caddy.nix).
 { ... }:
 
 {
   services.gatus = {
     enable = true;
-    openFirewall = true; # reach the dashboard from the LAN
     settings = {
       web.port = 8080;
       endpoints = [

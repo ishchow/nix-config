@@ -9,6 +9,7 @@
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
       # Services this host runs.
+      ../../modules/services/caddy.nix
       ../../modules/services/gatus.nix
     ];
 
