@@ -13,6 +13,7 @@
       # Services this host runs.
       ../../modules/services/caddy.nix
       ../../modules/services/gatus.nix
+      ../../modules/services/homepage-dashboard.nix
     ];
 
   # Kept from the original installer-generated hardware config, which

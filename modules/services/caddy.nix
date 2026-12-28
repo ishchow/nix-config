@@ -30,8 +30,9 @@
         respond "pong"
       }
 
+      # Homepage dashboard (homepage-dashboard.nix)
       handle {
-        abort
+        reverse_proxy localhost:8082
       }
     '';
 
