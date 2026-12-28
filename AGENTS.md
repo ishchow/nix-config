@@ -3,9 +3,11 @@
 NixOS config for headless homelab servers, as a flake. Runs like an appliance: everything is declared here. No home-manager or other frameworks; keep it simple.
 
 ## Layout
-- `flake.nix`: inputs are `nixpkgs` (`nixos-26.11`) and `disko` (follows nixpkgs), plus a `mkHost` helper. Each host is `mkHost "<name>"`, which loads the disko module, `modules/common.nix` and `hosts/<name>/`.
-- `flake.lock`: pins nixpkgs and disko. Change it only when you mean to upgrade.
-- `modules/common.nix`: shared by every host. Covers flakes, `allowUnfree`, base packages (git, just, neovim), NetworkManager, timezone and locale, keymap, the `nixos` user and OpenSSH (key login only).
+- `flake.nix`: inputs are `nixpkgs` (`nixos-26.11`), `disko` and `sops-nix` (both follow nixpkgs), plus a `mkHost` helper. Each host is `mkHost "<name>"`, which loads the disko and sops-nix modules, `modules/common.nix` and `hosts/<name>/`.
+- `flake.lock`: pins nixpkgs, disko and sops-nix. Change it only when you mean to upgrade.
+- `modules/common.nix`: shared by every host. Covers flakes, `allowUnfree`, base packages (git, just, neovim), NetworkManager, timezone and locale, keymap, the `nixos` user and OpenSSH (key login only). Imports `modules/sops.nix`.
+- `modules/sops.nix`: sops-nix setup. Secrets decrypt at activation into `/run/secrets`, using the host's age key at `/var/lib/sops-nix/key.txt`. The SSH host key is not used.
+- `secrets/secrets.yaml`: encrypted secrets, safe to commit. `.sops.yaml` lists the post-quantum age public keys (`age1pq1...`) that can decrypt it: the admin key (backed up in Bitwarden as `sops-age-key`) and one key per host.
 - `modules/services/<name>.nix`: one file per service. It sets the upstream NixOS `services.<name>` options directly, with no custom option layer. A host runs a service by importing its file.
 - `hosts/<name>/default.nix`: settings for one machine: hardware import, service imports, boot loader, `networking.hostName` and `system.stateVersion`.
 - `justfile`: shortcuts for building and applying the config.
@@ -22,6 +24,8 @@ just build    # nixos-rebuild build into ./result (no sudo)
 just diff     # build, then diff-closures against /run/current-system
 just check    # nix flake check
 just update   # nix flake update: upgrades nixpkgs (only when asked)
+just secrets  # edit secrets/secrets.yaml with sops (user only; agents never run it)
+just rekey    # re-encrypt secrets after changing keys in .sops.yaml
 ```
 
 A refactor should leave the system unchanged. Check by comparing `readlink result` before and after: the store paths should match.
@@ -43,11 +47,17 @@ just boot     # make it the boot default; takes effect on reboot
    nixos-install --flake .#<name>
    ```
    Or install remotely with `nixos-anywhere --flake .#<name> root@<ip>`.
+5. Give the host a secrets key. On it, as root, run `mkdir -p /var/lib/sops-nix && nix shell nixpkgs#age -c age-keygen -pq -o /var/lib/sops-nix/key.txt` (or pass the key with `nixos-anywhere --extra-files`). Add the public key it prints to `.sops.yaml` and to the `creation_rules` group. Then the user, who holds the admin key, runs `just rekey`.
 
 ## Adding a service
 1. Create `modules/services/<name>.nix` and set the upstream `services.<name>` options there (`enable = true`, settings, `openFirewall` if needed).
 2. Add `../../modules/services/<name>.nix` to `imports` in each `hosts/<host>/default.nix` that should run it.
 3. Run `git add` on the new file, then `just check` and `just build`.
+
+## Adding a secret
+1. The user runs `just secrets` and adds `<name>: <value>`. Agents never see or handle plaintext secrets.
+2. In the service module, declare `sops.secrets.<name> = { owner = "<service user>"; };` and point the service at `config.sops.secrets.<name>.path`. If the service wants an env file, use `sops.templates` with `config.sops.placeholder.<name>` (see `modules/services/caddy.nix`).
+3. Check that the value isn't in the store: only `<SOPS:...:PLACEHOLDER>` should show up in `./result`.
 
 ## Rules
 - Never use `sudo`. The user runs `test` and `switch`.
@@ -55,3 +65,4 @@ just boot     # make it the boot default; takes effect on reboot
 - Never edit `hardware-configuration.nix` or change `system.stateVersion`.
 - Never commit secrets.
 - Don't upgrade nixpkgs as part of other changes.
+- Flake inputs are nixpkgs, disko and sops-nix. Don't add others without asking.

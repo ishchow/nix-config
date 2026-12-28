@@ -34,3 +34,11 @@ boot:
 # Upgrade nixpkgs in flake.lock (rebuild afterwards)
 update:
   nix flake update
+
+# Edit the encrypted secrets in $EDITOR (decrypts with ~/.config/sops/age/keys.txt)
+secrets:
+  nix shell --inputs-from . nixpkgs#sops -c sops secrets/secrets.yaml
+
+# Re-encrypt secrets after changing the keys in .sops.yaml (e.g. new host)
+rekey:
+  nix shell --inputs-from . nixpkgs#sops -c sops updatekeys secrets/secrets.yaml

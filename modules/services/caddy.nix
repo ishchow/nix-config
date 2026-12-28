@@ -1,14 +1,16 @@
 # Caddy: HTTPS reverse proxy for *.ishaat.party. https://caddyserver.com
 # Certs come from Let's Encrypt via the Cloudflare DNS-01 challenge.
-# The API token lives outside the repo in /var/lib/caddy/cloudflare.env
-# (CLOUDFLARE_API_TOKEN=..., mode 600, owner caddy).
-{ pkgs, ... }:
+# The API token is the sops secret `cloudflare_api_token` (secrets/secrets.yaml),
+# rendered into an env file that only caddy can read.
+{ config, pkgs, ... }:
 
 {
-  # Create the data dir at activation, so the token file can be put there
-  # before caddy has ever started (caddy won't start without it).
-  # 0755 matches what caddy's StateDirectory sets; the token file itself is 600.
-  systemd.tmpfiles.rules = [ "d /var/lib/caddy 0755 caddy caddy -" ];
+  sops.secrets.cloudflare_api_token = { };
+  sops.templates."caddy.env" = {
+    content = "CLOUDFLARE_API_TOKEN=${config.sops.placeholder.cloudflare_api_token}";
+    owner = "caddy";
+    restartUnits = [ "caddy.service" ];
+  };
 
   services.caddy = {
     enable = true;
@@ -17,7 +19,7 @@
       hash = "sha256-rpvV/CHi6aqTqJbMtoSDuOUIENkhOdXwbOiXtOkJEmw=";
     };
     openFirewall = true; # 80 and 443
-    environmentFile = "/var/lib/caddy/cloudflare.env";
+    environmentFile = config.sops.templates."caddy.env".path;
 
     virtualHosts."ishaat.party".extraConfig = ''
       tls {
