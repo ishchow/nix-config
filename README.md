@@ -43,4 +43,4 @@ rsync -avh --progress --exclude='.DS_Store' --no-perms ~/Library/CloudStorage/On
 - `modules/services/<name>.nix`: one service per file; hosts import the ones they run
 - `hosts/<name>/`: per-machine config
 
-See `AGENTS.md` for how to add hosts and services.
+See `AGENTS.md` for how to add hosts and services, and `BOOTSTRAP.md` for setting up a machine from scratch (keys, logins, outside accounts).

@@ -1,0 +1,122 @@
+# Bootstrap
+
+How to get a machine running from scratch, whether it's a new host or a reinstall of `ceres`. The repo declares almost everything. This file covers what it doesn't: which keys go where, which logins to do by hand, and what to set up in outside accounts.
+
+This is about getting the services running. It doesn't cover backing up or restoring their data.
+
+The examples use `ceres` and its LAN IP `192.168.1.97`. Change them for another host.
+
+## Checklist
+
+| What | Copy or create it at | Comes from | Step |
+| --- | --- | --- | --- |
+| Host age key | `/var/lib/sops-nix/key.txt` on the host (root-only) | Bitwarden (reinstall), or made with `age-keygen -pq` (new host) | 1 |
+| Host age public key (new host only) | `.sops.yaml`, then `just rekey` | Printed by `age-keygen` | 1 |
+| Admin age key | `~/.config/sops/age/keys.txt` wherever you run `just secrets` or `just rekey` | Bitwarden | 1, 2 |
+| SSH login key | `~nixos/.ssh/authorized_keys` on the host | Your laptop's `~/.ssh/*.pub` | 2 |
+| GitHub push key | `~nixos/.ssh/ceres-nixos-gh` + `~/.ssh/config` | Made fresh, added to GitHub | 2 |
+| Cloudflare DNS + API token | Cloudflare dashboard; token in `secrets/secrets.yaml` | Already set up | 3 |
+| DHCP reservation | Home router | Already set up | 3 |
+| Tailscale login + route approval | `sudo tailscale up`, admin console | Tailscale account | 4 |
+| App passwords | Nothing to copy; they come from `secrets/secrets.yaml` | `just secrets` to view | 4 |
+
+## Age keys: what goes where
+
+Secrets use two kinds of age key:
+
+- **Admin key**: yours, and the same everywhere. It's backed up in Bitwarden. Any machine where you edit or re-encrypt secrets needs it at `~/.config/sops/age/keys.txt` (`chmod 600`). The host doesn't need it to run.
+- **Host key**: one per host, at `/var/lib/sops-nix/key.txt`, and also backed up in Bitwarden. The host decrypts secrets into `/run/secrets` at boot with the copy on its own disk. Bitwarden is only for reinstalls: restore the key and the host decrypts secrets straight away, with no rekey. If the key is lost, make a new one and re-encrypt the secrets to it (`just rekey`). Until one of those is done, the services that need secrets (Caddy, FreshRSS, Navidrome) fail to start.
+
+The SSH host key is not used for secrets.
+
+## 1. Install
+
+Boot the NixOS installer on the machine. As root (`sudo -i`):
+
+```sh
+nix-shell -p git just age
+git clone https://github.com/ishchow/nix-config.git /tmp/nixos
+cd /tmp/nixos
+```
+
+**New host only:** first follow steps 1 to 3 of "Adding a host" in `AGENTS.md` (hardware config, `disko.nix`, `default.nix`, `flake.nix`).
+
+```sh
+# Partition, format and mount. THIS WIPES THE DISK in hosts/<name>/disko.nix.
+nix --extra-experimental-features 'nix-command flakes' \
+  run github:nix-community/disko -- --mode destroy,format,mount hosts/ceres/disko.nix
+
+mkdir -p /mnt/var/lib/sops-nix
+```
+
+Put the host age key in place **before** installing, so secrets decrypt on first boot.
+
+**Reinstall of an existing host:** paste its key from Bitwarden into `/mnt/var/lib/sops-nix/key.txt`, then `chmod 600` it. That's all. `.sops.yaml` already lists this key, so there's nothing to rekey or commit.
+
+**New host, or the old key is lost:**
+
+1. Make a key: `age-keygen -pq -o /mnt/var/lib/sops-nix/key.txt && chmod 600 /mnt/var/lib/sops-nix/key.txt`. It prints the public key (`age1pq1...`).
+2. Back up `key.txt` to Bitwarden.
+3. In `.sops.yaml`, add a `&<name>` entry with the public key and add it to `creation_rules`. For a lost key, replace the host's old entry instead.
+4. Paste the admin key from Bitwarden into `~/.config/sops/age/keys.txt` in the installer (`mkdir -p ~/.config/sops/age` first).
+5. Run `just rekey`. You'll commit the `.sops.yaml` and `secrets/secrets.yaml` changes in step 2.
+
+```sh
+# Install. It asks for a root password at the end (for console login).
+nixos-install --flake .#ceres
+
+# Put the repo in place, owned by the nixos user (uid 1000, group users).
+cp -a /tmp/nixos /mnt/etc/nixos
+chown -R 1000:100 /mnt/etc/nixos
+
+reboot
+```
+
+## 2. First login
+
+SSH only accepts keys, and the `nixos` user doesn't have one yet, so start at the console:
+
+1. Log in as `root` with the password you set during `nixos-install`.
+2. `passwd nixos`. `sudo` needs this password.
+3. Add your laptop's public key:
+   ```sh
+   mkdir -p ~nixos/.ssh
+   echo '<your public key>' >> ~nixos/.ssh/authorized_keys
+   chown -R nixos:users ~nixos/.ssh
+   chmod 700 ~nixos/.ssh && chmod 600 ~nixos/.ssh/authorized_keys
+   ```
+4. From the laptop: `ssh nixos@192.168.1.97`.
+
+Then, as `nixos` on the host:
+
+- **Check that secrets decrypted:** `sudo ls /run/secrets` should list every secret. If it doesn't, the key in `.sops.yaml` doesn't match `/var/lib/sops-nix/key.txt`. Fix the key (restore the right one from Bitwarden, or redo the rekey), then `just switch`.
+- **Admin age key** (only if you'll run `just secrets` or `just rekey` here): paste the admin key from Bitwarden into `~/.config/sops/age/keys.txt`, then `chmod 600` it.
+- **GitHub push key:**
+  ```sh
+  ssh-keygen -t ed25519 -f ~/.ssh/ceres-nixos-gh -C ceres-nixos-gh
+  printf 'Host github.com\n  IdentityFile ~/.ssh/ceres-nixos-gh\n' >> ~/.ssh/config
+  ```
+  Add `~/.ssh/ceres-nixos-gh.pub` at https://github.com/settings/keys, and delete the old host's key there.
+- **Commit the rekey** from step 1, if you did one, on a branch and open a PR.
+
+## 3. Outside setup
+
+These are already set up. Only touch them if something changes (new IP, new domain, expired token).
+
+- **Router:** a DHCP reservation keeps the host at `192.168.1.97`. If the IP changes, update the Cloudflare DNS records and `lanIp` in `modules/services/tailscale.nix`.
+- **Cloudflare DNS** (`ishaat.party` zone): `A ishaat.party` and `A *.ishaat.party` point at `192.168.1.97`, set to **DNS only** (grey cloud).
+- **Cloudflare API token** (`cloudflare_api_token`): My Profile, API Tokens, create one from the "Edit zone DNS" template, limited to `ishaat.party`. Store it with `just secrets`. Caddy uses it to get certificates.
+
+## 4. Logins
+
+### Tailscale (remote access)
+1. On a reinstall, first remove the old `ceres` at https://login.tailscale.com/admin/machines. Otherwise the new one shows up as `ceres-1`.
+2. On the host: `sudo tailscale up --advertise-routes=192.168.1.97/32`. Open the link it prints and log in.
+3. In the admin console, use the machine's `…` menu:
+   - **Edit route settings…**: approve `192.168.1.97/32`.
+   - **Disable key expiry.**
+
+## 5. Check it works
+
+- https://health.ishaat.party: every check should be green.
+- On your phone with Wi‑Fi off and Tailscale on, open https://music.ishaat.party.
