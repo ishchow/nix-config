@@ -5,6 +5,11 @@
 { pkgs, ... }:
 
 {
+  # Create the data dir at activation, so the token file can be put there
+  # before caddy has ever started (caddy won't start without it).
+  # 0755 matches what caddy's StateDirectory sets; the token file itself is 600.
+  systemd.tmpfiles.rules = [ "d /var/lib/caddy 0755 caddy caddy -" ];
+
   services.caddy = {
     enable = true;
     package = pkgs.caddy.withPlugins {
