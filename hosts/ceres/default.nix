@@ -12,6 +12,8 @@
       ./disko.nix
       # Services this host runs.
       ../../modules/services/caddy.nix
+      ../../modules/services/calibre-web.nix
+      ../../modules/services/crosspoint-sync.nix
       ../../modules/services/freshrss.nix
       ../../modules/services/gatus.nix
       ../../modules/services/homepage-dashboard.nix

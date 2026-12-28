@@ -3,8 +3,8 @@
 NixOS config for headless homelab servers, as a flake. Runs like an appliance: everything is declared here. No home-manager or other frameworks; keep it simple.
 
 ## Layout
-- `flake.nix`: inputs are `nixpkgs` (`nixos-26.11`), `disko` and `sops-nix` (both follow nixpkgs), plus a `mkHost` helper. Each host is `mkHost "<name>"`, which loads the disko and sops-nix modules, `modules/common.nix` and `hosts/<name>/`.
-- `flake.lock`: pins nixpkgs, disko and sops-nix. Change it only when you mean to upgrade.
+- `flake.nix`: inputs are `nixpkgs` (`nixos-26.11`), plus `disko`, `sops-nix` and `crosspoint-sync` (all follow nixpkgs), and a `mkHost` helper. Each host is `mkHost "<name>"`, which loads the disko, sops-nix and crosspoint-sync modules, `modules/common.nix` and `hosts/<name>/`. The crosspoint-sync flake only provides the `services.crosspoint-sync` module; it does nothing unless a host imports `modules/services/crosspoint-sync.nix`.
+- `flake.lock`: pins nixpkgs, disko, sops-nix and crosspoint-sync. Change it only when you mean to upgrade.
 - `modules/common.nix`: shared by every host. Covers flakes, `allowUnfree`, base packages (git, just, neovim), NetworkManager, timezone and locale, keymap, the `nixos` user and OpenSSH (key login only). Imports `modules/sops.nix`.
 - `modules/sops.nix`: sops-nix setup. Secrets decrypt at activation into `/run/secrets`, using the host's age key at `/var/lib/sops-nix/key.txt`. The SSH host key is not used.
 - `secrets/secrets.yaml`: encrypted secrets, safe to commit. `.sops.yaml` lists the post-quantum age public keys (`age1pq1...`) that can decrypt it: the admin key (backed up in Bitwarden) and one key per host.
@@ -41,7 +41,7 @@ just switch   # activate and make it the boot default
 just boot     # make it the boot default; takes effect on reboot
 ```
 
-## Adding a host
+`BOOTSTRAP.md` is the user-facing version of these steps, including logins and outside accounts. Keep it in sync. It lists only what the user does by hand (see "Adding a service", step 4).
 `BOOTSTRAP.md` is the user-facing version of these steps, including logins and outside accounts. Keep it in sync.
 
 1. Boot the new machine from the NixOS installer. Run `nixos-generate-config --no-filesystems --show-hardware-config` and save the output as `hosts/<name>/hardware-configuration.nix`.
@@ -59,7 +59,7 @@ just boot     # make it the boot default; takes effect on reboot
 1. Create `modules/services/<name>.nix` and set the upstream `services.<name>` options there (`enable = true`, settings, `openFirewall` if needed).
 2. Add `../../modules/services/<name>.nix` to `imports` in each `hosts/<host>/default.nix` that should run it.
 3. If it has a web UI or other HTTP endpoint, add an uptime check to `endpoints` in `modules/services/gatus.nix`. Use the service's health endpoint on localhost if it has one (e.g. `/ping`, `/health`). If it has no local port (e.g. php-fpm behind Caddy), check its public `https://<sub>.ishaat.party` URL instead. Match on `[STATUS] == 200`.
-4. If it needs a manual login, outside-account setup or a new secret, add it to `BOOTSTRAP.md`.
+4. Prefer setting things up from config: passwords and accounts from sops secrets, a oneshot service that creates an account, and so on. `BOOTSTRAP.md` documents only the steps the user must do by hand, such as generating a secret value (with the command to make it), copying data in (rsync), logging in on a device or setting up an outside account. If config handles something, leave it out of `BOOTSTRAP.md`, and don't describe what config does there. Explaining it belongs in the module's comments.
 5. Run `git add` on the new file, then `just check` and `just build`.
 
 ## Adding a secret
@@ -73,4 +73,4 @@ just boot     # make it the boot default; takes effect on reboot
 - Never edit `hardware-configuration.nix` or change `system.stateVersion`.
 - Never commit secrets.
 - Don't upgrade nixpkgs as part of other changes.
-- Flake inputs are nixpkgs, disko and sops-nix. Don't add others without asking.
+- Flake inputs are nixpkgs, disko, sops-nix and crosspoint-sync. Don't add others without asking.

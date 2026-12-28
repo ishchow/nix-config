@@ -27,6 +27,19 @@
           interval = "5m";
           conditions = [ "[STATUS] == 200" ];
         }
+        {
+          name = "calibre-web";
+          # No health endpoint; the login page loads without a session.
+          url = "http://127.0.0.1:8083/login";
+          interval = "5m";
+          conditions = [ "[STATUS] == 200" ];
+        }
+        {
+          name = "crosspoint-sync";
+          url = "http://127.0.0.1:8090/healthz";
+          interval = "5m";
+          conditions = [ "[STATUS] == 200" ];
+        }
       ];
     };
   };

@@ -2,6 +2,8 @@
 
 NixOS flake config for headless homelab servers. Hosts: `ceres`.
 
+Mainly inspired by this [nix config repo](https://git.notthebe.ee/notthebee/nix-config) and Wolfgang's YT channel in general.
+
 ## Usage
 
 Run from `/etc/nixos`. The host defaults to `hostname`; to pick one, use `just host=<name> <recipe>`.
@@ -34,6 +36,24 @@ rsync -avh --progress --exclude='.DS_Store' --no-perms ~/Library/CloudStorage/On
 - Add `-n` to do a dry run. Add `--delete` to also remove files on the server that you've deleted locally (dry-run that first).
 - To fix files that were already copied with the wrong permissions, run this on the server: `chmod -R u=rwX,go=rX /srv/music && find /srv/music -type f -exec chmod 644 {} +`
 - Then run a Quick Scan in Navidrome's web UI (the activity icon in the top-right).
+
+## Copying books
+
+Calibre-Web serves `/srv/books`, a mirror of the calibre library on the Mac. Calibre on the Mac stays the main copy (and is where DeDRM runs), so add and edit books there, then push the whole library from the Mac:
+
+```sh
+rsync -avh --progress --delete --exclude='.DS_Store' ~/Library/CloudStorage/OneDrive-Personal/Documents/Books/ nixos@ceres:/srv/books/ \
+  && ssh nixos@ceres 'find /srv/books -type d -exec chmod 755 {} + && find /srv/books -type f -exec chmod 644 {} +'
+```
+
+OneDrive files on the Mac are `700` (owner only), and rsync carries that over, even with `--no-perms`. Calibre-Web runs as its own user, so it can't read them. The `ssh ... chmod` step makes everything world-readable. macOS's built-in rsync (openrsync) doesn't support `--chmod`. With GNU rsync (`brew install rsync`), you can add `--chmod=D755,F644` to the rsync and drop the ssh step.
+
+- Quit calibre first, so `metadata.db` isn't copied halfway through a write.
+- In Finder, set the OneDrive `Books` folder to **Always Keep on This Device**. Otherwise rsync has to download online-only files as it goes, which is slow and can fail.
+- `--delete` makes the server an exact copy, removing books you've deleted on the Mac. Add `-n` to dry-run first.
+- Anything changed in Calibre-Web (metadata edits and the like) is overwritten by the next rsync. Uploads are turned off for that reason.
+- Keep the trailing `/` on the source, as with music.
+- Calibre-Web picks up the new library by itself. To force it, use **Admin → Reconnect to Calibre DB**, or `sudo systemctl restart calibre-web`. If it started while the files were unreadable, it needs that restart.
 
 ## Layout
 

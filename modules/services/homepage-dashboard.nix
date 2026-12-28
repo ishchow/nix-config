@@ -33,6 +33,20 @@
               description = "Music streaming";
             };
           }
+          {
+            "Calibre-Web" = {
+              icon = "calibre-web.png";
+              href = "https://books.ishaat.party";
+              description = "Ebook library";
+            };
+          }
+          {
+            "CrossPoint Sync" = {
+              icon = "mdi-book-sync";
+              href = "https://crosspoint.ishaat.party";
+              description = "E-reader progress sync";
+            };
+          }
         ];
       }
     ];

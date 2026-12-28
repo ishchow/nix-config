@@ -53,6 +53,21 @@
         reverse_proxy localhost:4533
       }
 
+      # Calibre-Web (calibre-web.nix)
+      @books host books.ishaat.party
+      handle @books {
+        reverse_proxy 127.0.0.1:8083
+      }
+
+      # CrossPoint Sync (crosspoint-sync.nix). The account comes from config,
+      # so block sign-up from outside.
+      @crosspoint host crosspoint.ishaat.party
+      handle @crosspoint {
+        respond /users/create 403
+        respond /auth/signup 403
+        reverse_proxy 127.0.0.1:8090
+      }
+
       # Fallback for otherwise unhandled domains
       handle {
         abort
