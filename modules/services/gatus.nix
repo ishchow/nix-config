@@ -14,6 +14,19 @@
           interval = "5m";
           conditions = [ "[STATUS] == 200" ];
         }
+        {
+          name = "freshrss";
+          # Served by Caddy over php-fpm, so there's no local port to check.
+          url = "https://rss.ishaat.party/i/";
+          interval = "5m";
+          conditions = [ "[STATUS] == 200" ];
+        }
+        {
+          name = "navidrome";
+          url = "http://localhost:4533/ping";
+          interval = "5m";
+          conditions = [ "[STATUS] == 200" ];
+        }
       ];
     };
   };

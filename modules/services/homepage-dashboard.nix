@@ -26,6 +26,13 @@
               description = "RSS reader";
             };
           }
+          {
+            Navidrome = {
+              icon = "navidrome.png";
+              href = "https://music.ishaat.party";
+              description = "Music streaming";
+            };
+          }
         ];
       }
     ];

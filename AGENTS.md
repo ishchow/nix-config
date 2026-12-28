@@ -16,6 +16,10 @@ NixOS config for headless homelab servers, as a flake. Runs like an appliance: e
 
 Hosts: `ceres` (HP EliteDesk 705 G4).
 
+## Where data lives
+- `/var/lib/<service>`: the service's own private state (databases, caches, config it writes). The NixOS module creates and owns it, usually readable only by the service user. Leave it to the service.
+- `/srv/<kind>` (e.g. `/srv/music`): content the user manages and the host serves. It is owned by `nixos` so files can be copied in over SSH without root. Services get read access through world-readable permissions (`0755`). Since the content isn't tied to one service, another service could replace or join it and point at the same folder. Create it with `systemd.tmpfiles` in the service module (see `modules/services/navidrome.nix`).
+
 ## Commands
 Run from `/etc/nixos` with `just` (see `justfile`). The host defaults to `hostname`; to choose one, use `just host=<name> <recipe>`. Flakes only see files git tracks, so run `git add` on new files before building.
 
@@ -52,7 +56,8 @@ just boot     # make it the boot default; takes effect on reboot
 ## Adding a service
 1. Create `modules/services/<name>.nix` and set the upstream `services.<name>` options there (`enable = true`, settings, `openFirewall` if needed).
 2. Add `../../modules/services/<name>.nix` to `imports` in each `hosts/<host>/default.nix` that should run it.
-3. Run `git add` on the new file, then `just check` and `just build`.
+3. If it has a web UI or other HTTP endpoint, add an uptime check to `endpoints` in `modules/services/gatus.nix`. Use the service's health endpoint on localhost if it has one (e.g. `/ping`, `/health`). If it has no local port (e.g. php-fpm behind Caddy), check its public `https://<sub>.ishaat.party` URL instead. Match on `[STATUS] == 200`.
+4. Run `git add` on the new file, then `just check` and `just build`.
 
 ## Adding a secret
 1. The user runs `just secrets` and adds `<name>: <value>`. Agents never see or handle plaintext secrets.

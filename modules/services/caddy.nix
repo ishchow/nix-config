@@ -47,6 +47,12 @@
         reverse_proxy localhost:8080
       }
 
+      # Navidrome (navidrome.nix)
+      @music host music.ishaat.party
+      handle @music {
+        reverse_proxy localhost:4533
+      }
+
       # Fallback for otherwise unhandled domains
       handle {
         abort

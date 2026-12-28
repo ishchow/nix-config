@@ -15,6 +15,7 @@
       ../../modules/services/freshrss.nix
       ../../modules/services/gatus.nix
       ../../modules/services/homepage-dashboard.nix
+      ../../modules/services/navidrome.nix
     ];
 
   # Kept from the original installer-generated hardware config, which
