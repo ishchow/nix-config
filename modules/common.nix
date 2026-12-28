@@ -2,6 +2,8 @@
 { pkgs, ... }:
 
 {
+  imports = [ ./sops.nix ];
+
   # Flakes and the new nix CLI.
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
