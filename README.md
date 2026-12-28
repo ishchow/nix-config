@@ -20,6 +20,21 @@ just rekey    # re-encrypt after changing keys in .sops.yaml
 
 Flakes only see git-tracked files, so `git add` new files before building.
 
+## Copying music
+
+Navidrome serves `/srv/music`. To copy music in from a Mac, run one of these on the Mac:
+
+```sh
+rsync -avh --progress --exclude='.DS_Store' --chmod=D755,F644 ~/Library/CloudStorage/OneDrive-Personal/Music/ nixos@ceres:/srv/music/
+rsync -avh --progress --exclude='.DS_Store' --no-perms ~/Library/CloudStorage/OneDrive-Personal/Music/ nixos@ceres:/srv/music/ # in case the above doesn't work
+```
+
+- Navidrome needs the files to be world-readable. Plain `-a` copies the Mac's permissions, and OneDrive folders are `700`, so Navidrome can't read anything and its scans find nothing. `--chmod` forces folders to `755` and files to `644`. If your rsync doesn't support `--chmod`, use the `--no-perms` version: files then get the server's default permissions, which are readable.
+- Keep the trailing `/` on the source. With it, the contents of `Music` go into `/srv/music`. Without it, you get `/srv/music/Music/`.
+- Add `-n` to do a dry run. Add `--delete` to also remove files on the server that you've deleted locally (dry-run that first).
+- To fix files that were already copied with the wrong permissions, run this on the server: `chmod -R u=rwX,go=rX /srv/music && find /srv/music -type f -exec chmod 644 {} +`
+- Then run a Quick Scan in Navidrome's web UI (the activity icon in the top-right).
+
 ## Layout
 
 - `flake.nix`: inputs and host list
