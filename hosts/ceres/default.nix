@@ -32,6 +32,11 @@
 
   # Shared settings live in modules/common.nix.
 
+  # Per-user packages for the nixos user on this host (not system-wide).
+  users.users."nixos".packages = with pkgs; [
+    claude-code
+  ];
+
   # List packages installed in system profile.
   # You can use https://search.nixos.org/ to find more packages (and options).
   # environment.systemPackages = with pkgs; [
