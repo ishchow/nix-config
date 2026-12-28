@@ -3,10 +3,14 @@
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
-  outputs = { nixpkgs, ... }:
+  inputs.disko.url = "github:nix-community/disko";
+  inputs.disko.inputs.nixpkgs.follows = "nixpkgs";
+
+  outputs = { nixpkgs, disko, ... }:
     let
       mkHost = name: nixpkgs.lib.nixosSystem {
         modules = [
+          disko.nixosModules.disko
           ./modules/common.nix
           ./hosts/${name}
         ];

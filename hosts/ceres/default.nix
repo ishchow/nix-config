@@ -8,10 +8,16 @@
   imports =
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
+      # Disk layout (disko).
+      ./disko.nix
       # Services this host runs.
       ../../modules/services/caddy.nix
       ../../modules/services/gatus.nix
     ];
+
+  # Kept from the original installer-generated hardware config, which
+  # nixos-generate-config no longer detects on the running system.
+  boot.initrd.availableKernelModules = [ "usb_storage" "sd_mod" ];
 
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
