@@ -42,7 +42,7 @@ rsync -avh --progress --exclude='.DS_Store' --no-perms ~/Library/CloudStorage/On
 Calibre-Web serves `/srv/books`, a mirror of the calibre library on the Mac. Calibre on the Mac stays the main copy (and is where DeDRM runs), so add and edit books there, then push the whole library from the Mac:
 
 ```sh
-rsync -avh --progress --delete --exclude='.DS_Store' ~/Library/CloudStorage/OneDrive-Personal/Documents/Books/ nixos@ceres:/srv/books/ \
+rsync -avh --progress --delete --exclude='.DS_Store' ~/Library/CloudStorage/OneDrive-Personal/Books/ nixos@ceres:/srv/books/ \
   && ssh nixos@ceres 'find /srv/books -type d -exec chmod 755 {} + && find /srv/books -type f -exec chmod 644 {} +'
 ```
 
