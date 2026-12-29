@@ -1,5 +1,12 @@
 # Manga on ceres: Komga + rsync of Tachiyomi/local
 
+> **Status: shelved (2026-12-28).** Reviewed and found sound, but not executed:
+> - **Offline reading gets worse.** Mihon's local source keeps everything readable offline (e.g. on a plane). With Komga, anything not explicitly downloaded ahead of time isn't. Mihon can auto-download new chapters, but the existing library would need a one-time bulk download. At that point the tablet holds the same files as now, with a server in the middle.
+> - **The library is small.** For one reading device and a small collection, the payoff (no manual copying, progress sync across devices, web reader) doesn't justify another service: a JVM app, a secret, a provision script and a gatus check.
+> - **The real pain doesn't need Komga.** Manga bloating `/srv/books` is fixed on the Mac alone: keep manga out of the main calibre library (a separate DeDRM-only library, or delete it after conversion), and the next `--delete` rsync shrinks `/srv/books`.
+>
+> Revisit if the manga library grows a lot, a second reading device comes into play, or copying to the tablet becomes a chore. The plan below is still valid as written; recheck the Komga API details (step 3 of provisioning) against the current version.
+
 > For the agent that picks this up: follow `AGENTS.md`. When you're done, delete this file (see Verification, step 4).
 
 ## Context
