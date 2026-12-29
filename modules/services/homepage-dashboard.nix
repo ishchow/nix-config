@@ -20,6 +20,13 @@
             };
           }
           {
+            Grafana = {
+              icon = "grafana.png";
+              href = "https://grafana.ishaat.party";
+              description = "Metrics and logs";
+            };
+          }
+          {
             FreshRSS = {
               icon = "freshrss.png";
               href = "https://rss.ishaat.party";

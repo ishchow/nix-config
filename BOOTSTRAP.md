@@ -25,7 +25,7 @@ The examples use `ceres` and its LAN IP `192.168.1.97`. Change them for another 
 Secrets use two kinds of age key:
 
 - **Admin key**: yours, and the same everywhere. It's backed up in Bitwarden. Any machine where you edit or re-encrypt secrets needs it at `~/.config/sops/age/keys.txt` (`chmod 600`). The host doesn't need it to run.
-- **Host key**: one per host, at `/var/lib/sops-nix/key.txt`, and also backed up in Bitwarden. The host decrypts secrets into `/run/secrets` at boot with the copy on its own disk. Bitwarden is only for reinstalls: restore the key and the host decrypts secrets straight away, with no rekey. If the key is lost, make a new one and re-encrypt the secrets to it (`just rekey`). Until one of those is done, the services that need secrets (Caddy, FreshRSS, Navidrome, Calibre-Web, CrossPoint Sync) fail to start.
+- **Host key**: one per host, at `/var/lib/sops-nix/key.txt`, and also backed up in Bitwarden. The host decrypts secrets into `/run/secrets` at boot with the copy on its own disk. Bitwarden is only for reinstalls: restore the key and the host decrypts secrets straight away, with no rekey. If the key is lost, make a new one and re-encrypt the secrets to it (`just rekey`). Until one of those is done, the services that need secrets fail to start.
 
 The SSH host key is not used for secrets.
 
@@ -123,7 +123,12 @@ These are already set up. Only touch them if something changes (new IP, new doma
 1. `crosspoint_token_enc_key` encrypts the logins you save for connectors (Hardcover, Readwise, ...). Make it with `openssl rand -hex 32` and keep a copy in Bitwarden. A new key makes saved connector logins unreadable, so they'd need linking again.
 2. On the X4 (CrossPoint firmware), set the sync server to `https://crosspoint.ishaat.party` and log in as `ishaat` with the password from the `crosspoint_sync_password` secret. Optionally, add `https://books.ishaat.party/opds` as an OPDS catalog (Calibre-Web `admin` login).
 
+### Grafana (metrics and logs)
+1. `grafana_secret_key` encrypts secrets Grafana stores in its database. Make it with `openssl rand -hex 32` and keep a copy in Bitwarden. A new key makes those stored secrets unreadable.
+2. Log in at https://grafana.ishaat.party as `admin` with the password from the `grafana_admin_password` secret. Grafana only reads that secret the first time it starts, so to change the password later, do it in Grafana.
+
 ## 5. Check it works
 
 - https://health.ishaat.party: every check should be green.
+- https://grafana.ishaat.party: the "Homelab overview" dashboard shows data, including recent journal errors.
 - On your phone with Wi‑Fi off and Tailscale on, open https://health.ishaat.party.

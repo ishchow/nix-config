@@ -7,6 +7,8 @@
     enable = true;
     settings = {
       web.port = 8080;
+      # Check results at /metrics, scraped by Prometheus (prometheus.nix).
+      metrics = true;
       endpoints = [
         {
           name = "gatus";
@@ -37,6 +39,24 @@
         {
           name = "crosspoint-sync";
           url = "http://127.0.0.1:8090/healthz";
+          interval = "5m";
+          conditions = [ "[STATUS] == 200" ];
+        }
+        {
+          name = "grafana";
+          url = "http://127.0.0.1:3000/api/health";
+          interval = "5m";
+          conditions = [ "[STATUS] == 200" ];
+        }
+        {
+          name = "prometheus";
+          url = "http://127.0.0.1:9090/-/healthy";
+          interval = "5m";
+          conditions = [ "[STATUS] == 200" ];
+        }
+        {
+          name = "victorialogs";
+          url = "http://127.0.0.1:9428/health";
           interval = "5m";
           conditions = [ "[STATUS] == 200" ];
         }

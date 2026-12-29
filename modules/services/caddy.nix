@@ -21,6 +21,14 @@
     openFirewall = true; # 80 and 443
     environmentFile = config.sops.templates."caddy.env".path;
 
+    # Per-site HTTP metrics, served on the admin endpoint (localhost:2019)
+    # and scraped by Prometheus (prometheus.nix).
+    globalConfig = ''
+      metrics {
+        per_host
+      }
+    '';
+
     virtualHosts."ishaat.party".extraConfig = ''
       tls {
         dns cloudflare {env.CLOUDFLARE_API_TOKEN}
@@ -45,6 +53,12 @@
       @health host health.ishaat.party
       handle @health {
         reverse_proxy localhost:8080
+      }
+
+      # Grafana (grafana.nix)
+      @grafana host grafana.ishaat.party
+      handle @grafana {
+        reverse_proxy 127.0.0.1:3000
       }
 
       # Navidrome (navidrome.nix)

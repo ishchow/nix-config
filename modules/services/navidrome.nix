@@ -25,6 +25,8 @@ in
       # Folders searched for .m3u playlists to import. Navidrome requires
       # these to be relative to MusicFolder, so this is /srv/music/playlists.
       PlaylistsPath = "playlists";
+      # Serve /metrics for Prometheus (prometheus.nix).
+      Prometheus.Enabled = true;
     };
   };
 
