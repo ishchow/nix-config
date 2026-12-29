@@ -82,6 +82,23 @@
         reverse_proxy 127.0.0.1:8090
       }
 
+      # ntfy (ntfy.nix). Only services on this host may publish, so refuse
+      # publishing from outside: POST/PUT to a topic, and the GET publish
+      # paths. The account API under /v1/ stays open; the web app logs in
+      # with a POST there.
+      @ntfy host ntfy.ishaat.party
+      handle @ntfy {
+        @publish {
+          not method GET HEAD OPTIONS
+          not path /v1/*
+        }
+        respond @publish 403
+        respond /*/publish 403
+        respond /*/send 403
+        respond /*/trigger 403
+        reverse_proxy 127.0.0.1:2586
+      }
+
       # Fallback for otherwise unhandled domains
       handle {
         abort

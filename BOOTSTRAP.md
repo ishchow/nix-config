@@ -127,8 +127,13 @@ These are already set up. Only touch them if something changes (new IP, new doma
 1. `grafana_secret_key` encrypts secrets Grafana stores in its database. Make it with `openssl rand -hex 32` and keep a copy in Bitwarden. A new key makes those stored secrets unreadable.
 2. Log in at https://grafana.ishaat.party as `admin` with the password from the `grafana_admin_password` secret. Grafana only reads that secret the first time it starts, so to change the password later, do it in Grafana.
 
+### ntfy (alert notifications)
+1. `ntfy_password_hash` is the bcrypt hash of the phone's ntfy password, not the password itself. Choose a password and save it in Bitwarden, then run `nix shell nixpkgs#ntfy-sh -c ntfy user hash`, enter the password, and store the output (`$2a$...`) with `just secrets`. To change the password, store a new hash.
+2. On the phone (Android), install ntfy. Add the server `https://ntfy.ishaat.party`, log in as `ishaat`, and subscribe to the topic `alerts`. Alerts arrive while the phone can reach the server, so keep Tailscale on away from home. Ones you missed arrive when it reconnects.
+
 ## 5. Check it works
 
 - https://health.ishaat.party: every check should be green.
 - https://grafana.ishaat.party: the "Homelab overview" dashboard shows data, including recent journal errors.
+- On the host, `curl -d "test from ceres" 127.0.0.1:2586/alerts`: the phone should get the notification.
 - On your phone with Wi‑Fi off and Tailscale on, open https://health.ishaat.party.

@@ -13,6 +13,11 @@
 # Datasources and dashboards come from config. Dashboards edited in the UI
 # can't be saved over the provisioned ones; export the JSON and put it in
 # ./grafana instead.
+#
+# Alerts also come from config: the rules below notify the `alerts` topic on
+# ntfy (ntfy.nix) through ntfy's built-in Grafana template. A problem that
+# lasts repeats once a day. Gatus (gatus.nix) covers services being down;
+# these cover the host.
 { config, pkgs, ... }:
 
 let
@@ -28,6 +33,39 @@ let
   dashboards = pkgs.linkFarm "grafana-dashboards" {
     "node-exporter-full.json" = nodeExporterFull;
     "homelab.json" = ./grafana/homelab.json;
+  };
+
+  # An alert rule: fires when the Prometheus query `expr` compares `op`
+  # (gt/lt) to `threshold` for at least `for`. Missing data or a failed
+  # query (e.g. Prometheus restarting) counts as OK, not as an alert.
+  rule = { uid, title, expr, op, threshold, for, summary }: {
+    inherit uid title for;
+    condition = "B";
+    data = [
+      {
+        refId = "A";
+        datasourceUid = "prometheus";
+        relativeTimeRange = { from = 600; to = 0; };
+        model = {
+          refId = "A";
+          inherit expr;
+          instant = true;
+        };
+      }
+      {
+        refId = "B";
+        datasourceUid = "__expr__";
+        model = {
+          refId = "B";
+          type = "threshold";
+          expression = "A";
+          conditions = [ { evaluator = { type = op; params = [ threshold ]; }; } ];
+        };
+      }
+    ];
+    noDataState = "OK";
+    execErrState = "OK";
+    annotations.summary = summary;
   };
 in
 {
@@ -100,6 +138,87 @@ in
           {
             name = "homelab";
             options.path = dashboards;
+          }
+        ];
+      };
+
+      alerting.contactPoints.settings = {
+        apiVersion = 1;
+        contactPoints = [
+          {
+            orgId = 1;
+            name = "ntfy";
+            receivers = [
+              {
+                uid = "ntfy";
+                type = "webhook";
+                settings.url = "http://127.0.0.1:2586/alerts?template=grafana";
+              }
+            ];
+          }
+        ];
+      };
+
+      alerting.policies.settings = {
+        apiVersion = 1;
+        policies = [
+          {
+            orgId = 1;
+            receiver = "ntfy";
+            group_by = [ "alertname" ];
+            group_wait = "30s";
+            group_interval = "5m";
+            repeat_interval = "24h";
+          }
+        ];
+      };
+
+      alerting.rules.settings = {
+        apiVersion = 1;
+        groups = [
+          {
+            orgId = 1;
+            name = "host";
+            folder = "Homelab";
+            interval = "1m";
+            rules = [
+              (rule {
+                uid = "unit-failed";
+                title = "Unit failed";
+                expr = ''node_systemd_unit_state{state="failed"}'';
+                op = "gt";
+                threshold = 0;
+                for = "5m";
+                summary = "{{ $labels.name }} has failed. Check `systemctl status {{ $labels.name }}`.";
+              })
+              (rule {
+                uid = "disk-full";
+                title = "Disk almost full";
+                expr = ''100 * (1 - node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})'';
+                op = "gt";
+                threshold = 85;
+                for = "15m";
+                summary = "Root filesystem is {{ humanize $values.A.Value }}% full.";
+              })
+              (rule {
+                uid = "memory-high";
+                title = "Memory high";
+                expr = "100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)";
+                op = "gt";
+                threshold = 90;
+                for = "15m";
+                summary = "Memory is {{ humanize $values.A.Value }}% used.";
+              })
+              (rule {
+                uid = "metrics-down";
+                title = "Metrics source down";
+                expr = "up";
+                op = "lt";
+                threshold = 1;
+                for = "5m";
+                summary = "Prometheus can't scrape {{ $labels.job }}.";
+              })
+            ];
           }
         ];
       };

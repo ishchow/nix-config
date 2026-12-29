@@ -19,6 +19,7 @@
       ../../modules/services/grafana.nix
       ../../modules/services/homepage-dashboard.nix
       ../../modules/services/navidrome.nix
+      ../../modules/services/ntfy.nix
       ../../modules/services/prometheus.nix
       ../../modules/services/tailscale.nix
       ../../modules/services/victorialogs.nix

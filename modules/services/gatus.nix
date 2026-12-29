@@ -1,7 +1,14 @@
 # Gatus: status page and uptime checks. https://gatus.io
 # Port 8080 stays closed; reach it via https://health.ishaat.party (caddy.nix).
+#
+# Every check notifies the `alerts` topic on ntfy (ntfy.nix) after 2 failures
+# in a row (about 10 minutes at a 5-minute interval), and again once it
+# passes twice.
 { ... }:
 
+let
+  withAlert = endpoint: endpoint // { alerts = [ { type = "ntfy"; } ]; };
+in
 {
   services.gatus = {
     enable = true;
@@ -9,7 +16,18 @@
       web.port = 8080;
       # Check results at /metrics, scraped by Prometheus (prometheus.nix).
       metrics = true;
-      endpoints = [
+      alerting.ntfy = {
+        url = "http://127.0.0.1:2586";
+        topic = "alerts";
+        # Default priority: a normal notification.
+        priority = 3;
+        default-alert = {
+          failure-threshold = 2;
+          success-threshold = 2;
+          send-on-resolved = true;
+        };
+      };
+      endpoints = map withAlert [
         {
           name = "gatus";
           url = "http://localhost:8080/health";
@@ -57,6 +75,12 @@
         {
           name = "victorialogs";
           url = "http://127.0.0.1:9428/health";
+          interval = "5m";
+          conditions = [ "[STATUS] == 200" ];
+        }
+        {
+          name = "ntfy";
+          url = "http://127.0.0.1:2586/v1/health";
           interval = "5m";
           conditions = [ "[STATUS] == 200" ];
         }

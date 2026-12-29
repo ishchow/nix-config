@@ -27,6 +27,13 @@
             };
           }
           {
+            ntfy = {
+              icon = "ntfy.png";
+              href = "https://ntfy.ishaat.party";
+              description = "Alert notifications";
+            };
+          }
+          {
             FreshRSS = {
               icon = "freshrss.png";
               href = "https://rss.ishaat.party";
