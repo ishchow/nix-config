@@ -68,6 +68,12 @@ in
           conditions = [ "[STATUS] == 200" ];
         }
         {
+          name = "forgejo";
+          url = "http://127.0.0.1:3001/api/healthz";
+          interval = "5m";
+          conditions = [ "[STATUS] == 200" ];
+        }
+        {
           name = "grafana";
           url = "http://127.0.0.1:3000/api/health";
           interval = "5m";

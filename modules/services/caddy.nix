@@ -73,6 +73,13 @@
         reverse_proxy 127.0.0.1:8000
       }
 
+      # Forgejo (forgejo.nix). Metrics are for Prometheus on this host only.
+      @git host git.ishaat.party
+      handle @git {
+        respond /metrics 403
+        reverse_proxy 127.0.0.1:3001
+      }
+
       # Calibre-Web (calibre-web.nix)
       @books host books.ishaat.party
       handle @books {

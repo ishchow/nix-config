@@ -14,6 +14,7 @@
       ../../modules/services/caddy.nix
       ../../modules/services/calibre-web.nix
       ../../modules/services/crosspoint-sync.nix
+      ../../modules/services/forgejo.nix
       ../../modules/services/freshrss.nix
       ../../modules/services/gatus.nix
       ../../modules/services/grafana.nix

@@ -62,6 +62,13 @@
             };
           }
           {
+            Forgejo = {
+              icon = "forgejo.png";
+              href = "https://git.ishaat.party";
+              description = "Git repositories";
+            };
+          }
+          {
             "CrossPoint Sync" = {
               icon = "mdi-book-sync";
               href = "https://crosspoint.ishaat.party";

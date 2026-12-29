@@ -132,6 +132,10 @@ These are already set up. Only touch them if something changes (new IP, new doma
 2. Store a password as `readeck_password`, then log in at https://later.ishaat.party as `ishaat`. To change the password, change the secret; a change made in the web UI is undone on the next restart.
 3. Optional: under Settings → API tokens, make a token for the browser extension or the Android app.
 
+### Forgejo (git)
+1. Store a password as `forgejo_admin_password`, then log in at https://git.ishaat.party as `ishaat`. To change the password, change the secret; a change made in the web UI is undone on the next restart.
+2. Under Settings → SSH/GPG Keys, add your laptop's public key. Then clone with `git clone forgejo@git.ishaat.party:ishaat/<repo>.git`.
+
 ### ntfy (alert notifications)
 1. `ntfy_password_hash` is the bcrypt hash of the phone's ntfy password, not the password itself. Choose a password and save it in Bitwarden, then run `nix shell nixpkgs#ntfy-sh -c ntfy user hash`, enter the password, and store the output (`$2a$...`) with `just secrets`. To change the password, store a new hash.
 2. On the phone (Android), install ntfy. Add the server `https://ntfy.ishaat.party`, log in as `ishaat`, and subscribe to the topic `alerts`. Alerts arrive while the phone can reach the server, so keep Tailscale on away from home. Ones you missed arrive when it reconnects.

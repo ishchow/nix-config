@@ -8,6 +8,7 @@
 #   (`metrics` is turned on in caddy.nix).
 # - gatus: results and latency of each uptime check (gatus.nix).
 # - navidrome: its built-in /metrics (navidrome.nix).
+# - forgejo: its built-in /metrics (forgejo.nix).
 { config, ... }:
 
 let
@@ -36,6 +37,7 @@ in
       { job_name = "caddy"; static_configs = local 2019; }
       { job_name = "gatus"; static_configs = local config.services.gatus.settings.web.port; }
       { job_name = "navidrome"; static_configs = local config.services.navidrome.settings.Port; }
+      { job_name = "forgejo"; static_configs = local config.services.forgejo.settings.server.HTTP_PORT; }
     ];
   };
 }
