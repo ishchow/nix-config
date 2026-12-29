@@ -127,6 +127,11 @@ These are already set up. Only touch them if something changes (new IP, new doma
 1. `grafana_secret_key` encrypts secrets Grafana stores in its database. Make it with `openssl rand -hex 32` and keep a copy in Bitwarden. A new key makes those stored secrets unreadable.
 2. Log in at https://grafana.ishaat.party as `admin` with the password from the `grafana_admin_password` secret. Grafana only reads that secret the first time it starts, so to change the password later, do it in Grafana.
 
+### Readeck (read-later)
+1. `readeck_secret_key` signs sessions and app tokens. Make it with `openssl rand -base64 48`. A new key signs everyone out and invalidates app tokens.
+2. Store a password as `readeck_password`, then log in at https://later.ishaat.party as `ishaat`. To change the password, change the secret; a change made in the web UI is undone on the next restart.
+3. Optional: under Settings → API tokens, make a token for the browser extension or the Android app.
+
 ### ntfy (alert notifications)
 1. `ntfy_password_hash` is the bcrypt hash of the phone's ntfy password, not the password itself. Choose a password and save it in Bitwarden, then run `nix shell nixpkgs#ntfy-sh -c ntfy user hash`, enter the password, and store the output (`$2a$...`) with `just secrets`. To change the password, store a new hash.
 2. On the phone (Android), install ntfy. Add the server `https://ntfy.ishaat.party`, log in as `ishaat`, and subscribe to the topic `alerts`. Alerts arrive while the phone can reach the server, so keep Tailscale on away from home. Ones you missed arrive when it reconnects.

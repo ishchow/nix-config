@@ -55,6 +55,13 @@
             };
           }
           {
+            Readeck = {
+              icon = "readeck.png";
+              href = "https://later.ishaat.party";
+              description = "Read-later articles";
+            };
+          }
+          {
             "CrossPoint Sync" = {
               icon = "mdi-book-sync";
               href = "https://crosspoint.ishaat.party";

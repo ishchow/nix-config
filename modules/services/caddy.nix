@@ -67,6 +67,12 @@
         reverse_proxy localhost:4533
       }
 
+      # Readeck (readeck.nix)
+      @later host later.ishaat.party
+      handle @later {
+        reverse_proxy 127.0.0.1:8000
+      }
+
       # Calibre-Web (calibre-web.nix)
       @books host books.ishaat.party
       handle @books {

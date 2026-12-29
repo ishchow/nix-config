@@ -21,6 +21,7 @@
       ../../modules/services/navidrome.nix
       ../../modules/services/ntfy.nix
       ../../modules/services/prometheus.nix
+      ../../modules/services/readeck.nix
       ../../modules/services/tailscale.nix
       ../../modules/services/victorialogs.nix
     ];

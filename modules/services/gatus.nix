@@ -61,6 +61,13 @@ in
           conditions = [ "[STATUS] == 200" ];
         }
         {
+          name = "readeck";
+          # No health endpoint; /api/info answers without a session.
+          url = "http://127.0.0.1:8000/api/info";
+          interval = "5m";
+          conditions = [ "[STATUS] == 200" ];
+        }
+        {
           name = "grafana";
           url = "http://127.0.0.1:3000/api/health";
           interval = "5m";
