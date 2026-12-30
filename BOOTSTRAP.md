@@ -136,6 +136,10 @@ These are already set up. Only touch them if something changes (new IP, new doma
 1. Store a password as `forgejo_admin_password`, then log in at https://git.ishaat.party as `ishaat`. To change the password, change the secret; a change made in the web UI is undone on the next restart.
 2. Under Settings → SSH/GPG Keys, add your laptop's public key. Then clone with `git clone forgejo@git.ishaat.party:ishaat/<repo>.git`.
 
+### Speedtest Tracker (internet speed)
+1. `speedtest_tracker_app_key` encrypts sessions and stored settings. Make it with `echo "base64:$(openssl rand -base64 32)"` (keep the `base64:` prefix) and keep a copy in Bitwarden. A new key signs everyone out and makes stored settings, such as notification credentials, unreadable.
+2. Store a password as `speedtest_tracker_admin_password`, then log in at https://speed.ishaat.party as `admin@ishaat.party`. The app only reads that secret the first time it starts, so to change the password later, do it in the web UI.
+
 ### Restic (backups)
 1. `restic_password` encrypts the backups. Make it with `openssl rand -base64 32` and keep a copy in Bitwarden. Without it, the backups can't be read.
 2. Backups go to a USB drive formatted as XFS with the label `backup`. The drive already set up is a 2 TB Seagate. To format a new drive, check that `<disk>` is the USB drive (`lsblk -o NAME,SIZE,TRAN,MODEL`), because this wipes it:

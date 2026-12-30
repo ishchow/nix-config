@@ -125,5 +125,13 @@
         dns cloudflare {env.CLOUDFLARE_API_TOKEN}
       }
     '';
+
+    # Speedtest Tracker (speedtest-tracker.nix) defines this site's routing,
+    # like FreshRSS above; add TLS here.
+    virtualHosts."speed.ishaat.party".extraConfig = ''
+      tls {
+        dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+      }
+    '';
   };
 }

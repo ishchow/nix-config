@@ -41,6 +41,13 @@
             };
           }
           {
+            "Speedtest Tracker" = {
+              icon = "speedtest-tracker.png";
+              href = "https://speed.ishaat.party";
+              description = "Internet speed history";
+            };
+          }
+          {
             Navidrome = {
               icon = "navidrome.png";
               href = "https://music.ishaat.party";

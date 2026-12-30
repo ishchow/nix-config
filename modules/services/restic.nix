@@ -75,6 +75,11 @@ let
     "navidrome.service"
     "phpfpm-freshrss.service"
     "readeck.service"
+    # Speedtest Tracker's scheduler (timer) and queue worker also write its
+    # database.
+    "phpfpm-speedtest-tracker.service"
+    "speedtest-tracker-queue-worker.service"
+    "speedtest-tracker-scheduler.timer"
   ];
 
   # Settings both repositories share.
