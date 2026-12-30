@@ -396,8 +396,8 @@
       "targets": [
         { "refId": "A", "expr": "restic_backup_source_bytes", "legendFormat": "{{repo}}" }
       ],
-      "fieldConfig": { "defaults": { "unit": "bytes", "decimals": 2, "color": { "mode": "fixed", "fixedColor": "text" } }, "overrides": [] },
-      "options": { "colorMode": "none", "graphMode": "area", "textMode": "value_and_name", "reduceOptions": { "calcs": ["lastNotNull"] } }
+      "fieldConfig": { "defaults": { "unit": "bytes", "decimals": 2, "color": { "mode": "palette-classic" } }, "overrides": [] },
+      "options": { "colorMode": "value", "graphMode": "none", "textMode": "value_and_name", "reduceOptions": { "calcs": ["lastNotNull"] } }
     },
     {
       "id": 24,
