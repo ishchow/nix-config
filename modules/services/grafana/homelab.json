@@ -438,6 +438,41 @@
         },
         "overrides": []
       }
+    },
+    {
+      "id": 26,
+      "type": "timeseries",
+      "title": "Backups vs disk",
+      "description": "What each repository's latest backup covered, against the size of the backed-up folders (/var/lib, /srv, /home, minus Prometheus and VictoriaLogs data) on the NVMe, measured hourly. Follows the dashboard time range; Prometheus keeps 30 days. The backup lines step up once a night; between backups the disk line can run ahead. If the backup lines stay well below the disk line after a backup, files are being missed: check `journalctl -u restic-backups-<repo>` for errors.",
+      "gridPos": { "x": 0, "y": 57, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (repo) (restic_backup_source_bytes{repo!=\"\"})", "legendFormat": "backup: {{repo}}" },
+        { "refId": "B", "expr": "sum(backup_source_disk_bytes)", "legendFormat": "on disk" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "bytes", "decimals": 2, "custom": { "lineWidth": 2, "lineInterpolation": "stepAfter", "spanNulls": true } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "on disk" }, "properties": [ { "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [10, 10] } }, { "id": "color", "value": { "mode": "fixed", "fixedColor": "text" } } ] }
+        ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 27,
+      "type": "timeseries",
+      "title": "Backed-up folders on disk",
+      "description": "Size on the NVMe of each backed-up folder (minus Prometheus and VictoriaLogs data), stacked, so the top is the total. Shows which folder a jump in backup size came from.",
+      "gridPos": { "x": 12, "y": 57, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "backup_source_disk_bytes", "legendFormat": "{{path}}" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "bytes", "decimals": 2, "custom": { "fillOpacity": 40, "stacking": { "mode": "normal" }, "spanNulls": true } },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
     }
   ]
 }

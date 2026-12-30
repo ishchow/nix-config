@@ -45,6 +45,12 @@
 # latest snapshot into a private /tmp and checks the sha256. That proves the
 # data can be downloaded, decrypted and reassembled, not just that the
 # repository's structure is intact (which `restic check` covers).
+#
+# Completeness: backup-source-size (hourly) writes the on-disk size of each
+# backed-up path, minus the excludes, as backup_source_disk_bytes{path=...}.
+# The dashboard graphs it against each repository's backed-up size, over
+# its time range (up to Prometheus's 30 days); a widening gap means files
+# are being missed.
 { config, lib, pkgs, ... }:
 
 let
@@ -162,6 +168,24 @@ let
     wantedBy = [ "timers.target" ];
     timerConfig = daily "05:30";
   };
+
+  # Size on the NVMe of each backed-up path, minus the excludes, so the
+  # dashboard can compare it with what the backups report. Counts regular
+  # files' sizes, as restic's total_bytes_processed does (directories and
+  # symlinks add nothing), so a complete backup should match it closely.
+  writeSourceSize = pkgs.writeShellScript "backup-source-size" ''
+    set -euo pipefail
+    out=${textfileDir}/backup-source.prom
+    : > "$out.tmp"
+    for path in ${lib.escapeShellArgs common.paths}; do
+      bytes=$(${pkgs.findutils}/bin/find "$path" \
+        \( ${lib.concatMapStringsSep " -o " (e: "-path ${lib.escapeShellArg e}") common.exclude} \) -prune \
+        -o -type f -printf '%s\n' \
+        | ${lib.getExe pkgs.gawk} '{ s += $1 } END { printf "%d", s }')
+      echo "backup_source_disk_bytes{path=\"$path\"} $bytes" >> "$out.tmp"
+    done
+    mv "$out.tmp" "$out"
+  '';
 in
 {
   fileSystems.${mount} = {
@@ -207,6 +231,22 @@ in
   systemd.services.restic-restore-test-b2 = restoreTest "b2";
   systemd.timers.restic-restore-test-local = restoreTimer;
   systemd.timers.restic-restore-test-b2 = restoreTimer;
+
+  systemd.services.backup-source-size = {
+    description = "Measure the size of backed-up paths on disk";
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = writeSourceSize;
+      Nice = 19;
+      IOSchedulingClass = "idle";
+      ProtectSystem = "strict";
+      ReadWritePaths = [ textfileDir ];
+    };
+  };
+  systemd.timers.backup-source-size = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = { OnCalendar = "hourly"; Persistent = true; };
+  };
 
   systemd.tmpfiles.settings.resticMetrics.${textfileDir}.d = {
     mode = "0755";
