@@ -147,6 +147,9 @@ These are already set up. Only touch them if something changes (new IP, new doma
    sudo mkfs.xfs -L backup "${DISK}-part1"
    ```
 3. Plug the drive in. Then, so you don't wait until 03:30, run the first backup now: `sudo systemctl start restic-backups-local`. When it finishes, `sudo restic-local snapshots` lists the snapshot.
+4. Offsite backups go to the Backblaze B2 bucket `nixos-ceres` (already set up). For a new bucket: make it Private with Object Lock off, and under Lifecycle Settings choose "Keep only the last version of the file". Then set its name and endpoint in `modules/services/restic.nix`.
+5. Under Application Keys, make a key limited to that bucket with Read and Write access. Store its keyID as `b2_key_id` and its applicationKey as `b2_application_key` with `just secrets`.
+6. Run the first offsite backup: `sudo systemctl start restic-backups-b2`. Then `sudo restic-b2 snapshots` lists the snapshot.
 
 ### ntfy (alert notifications)
 1. `ntfy_password_hash` is the bcrypt hash of the phone's ntfy password, not the password itself. Choose a password and save it in Bitwarden, then run `nix shell nixpkgs#ntfy-sh -c ntfy user hash`, enter the password, and store the output (`$2a$...`) with `just secrets`. To change the password, store a new hash.

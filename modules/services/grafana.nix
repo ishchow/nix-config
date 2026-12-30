@@ -210,12 +210,12 @@ in
                 op = "gt";
                 threshold = 36 * 3600;
                 for = "5m";
-                summary = "No successful backup for {{ humanizeDuration $values.A.Value }}. Is the backup drive plugged in? Check `systemctl status restic-backups-local`.";
+                summary = "No successful {{ $labels.repo }} backup for {{ humanizeDuration $values.A.Value }}. Check `systemctl status restic-backups-{{ $labels.repo }}`.";
               })
               (rule {
                 uid = "backup-too-big";
                 title = "Backup outgrowing drive";
-                expr = ''100 * restic_backup_source_bytes / scalar(node_filesystem_size_bytes{mountpoint="/mnt/backup"})'';
+                expr = ''100 * restic_backup_source_bytes{repo="local"} / scalar(node_filesystem_size_bytes{mountpoint="/mnt/backup"})'';
                 op = "gt";
                 threshold = 85;
                 for = "15m";
