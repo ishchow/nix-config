@@ -212,6 +212,17 @@ in
                 for = "5m";
                 summary = "No successful {{ $labels.repo }} backup for {{ humanizeDuration $values.A.Value }}. Check `systemctl status restic-backups-{{ $labels.repo }}`.";
               })
+              # A failed restore test is caught by "Unit failed"; this
+              # catches one that stops running.
+              (rule {
+                uid = "restore-test-stale";
+                title = "Restore test overdue";
+                expr = "time() - restic_restore_test_last_success_timestamp_seconds";
+                op = "gt";
+                threshold = 36 * 3600;
+                for = "5m";
+                summary = "No successful {{ $labels.repo }} restore test for {{ humanizeDuration $values.A.Value }}. Check `systemctl status restic-restore-test-{{ $labels.repo }}`.";
+              })
               (rule {
                 uid = "backup-too-big";
                 title = "Backup outgrowing drive";

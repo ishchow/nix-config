@@ -33,9 +33,18 @@
 # - The drive is over 85% full ("Disk almost full").
 # - The data being backed up is over 85% of the drive's size, so soon it
 #   won't fit. The NVMe disk is larger than the backup drive.
-# The last two read metrics that each unit writes for node_exporter's
-# textfile collector (prometheus.nix) after a successful run, labelled
-# repo="<name>".
+# - A restore test fails ("Unit failed"), or none has passed in 36 hours.
+# The "36 hours" and "data over 85%" alerts read metrics that the units
+# write for node_exporter's textfile collector (prometheus.nix) after a
+# successful run, labelled repo="<name>".
+#
+# Restore tests: before every backup, a canary (1 MiB of fresh random data
+# plus its sha256) is written to /var/lib/restic-canary, so each snapshot
+# holds one nobody else has. At 05:30, after both backups,
+# restic-restore-test-<name> restores the canary from that repository's
+# latest snapshot into a private /tmp and checks the sha256. That proves the
+# data can be downloaded, decrypted and reassembled, not just that the
+# repository's structure is intact (which `restic check` covers).
 { config, lib, pkgs, ... }:
 
 let
@@ -46,6 +55,16 @@ let
     bucket = "nixos-ceres";
   };
   textfileDir = "/var/lib/node-exporter-textfile";
+  canaryDir = "/var/lib/restic-canary";
+
+  # Fresh random data each run, so restoring it reads newly stored blobs
+  # rather than ones deduplicated from an older snapshot.
+  writeCanary = pkgs.writeShellScript "restic-canary" ''
+    set -euo pipefail
+    cd ${canaryDir}
+    ${pkgs.coreutils}/bin/head -c 1M /dev/urandom > canary.bin
+    ${pkgs.coreutils}/bin/sha256sum canary.bin > canary.sha256
+  '';
 
   # Stopped before a backup and started again after it, even if it fails.
   sqliteServices = lib.concatStringsSep " " [
@@ -75,7 +94,10 @@ let
     ];
     # Checks the repository's structure (not every data blob) after pruning.
     runCheck = true;
-    backupPrepareCommand = "${pkgs.systemd}/bin/systemctl stop ${sqliteServices}";
+    backupPrepareCommand = ''
+      ${writeCanary}
+      ${pkgs.systemd}/bin/systemctl stop ${sqliteServices}
+    '';
     backupCleanupCommand = "${pkgs.systemd}/bin/systemctl start ${sqliteServices}";
   };
 
@@ -95,6 +117,46 @@ let
     EOF
     mv ${textfileDir}/restic-${name}.prom.tmp ${textfileDir}/restic-${name}.prom
   '';
+
+  # Restores the canary from the latest snapshot and checks its sha256.
+  # Uses the backup unit's repository settings (RESTIC_* variables, the B2
+  # keys' env file and extra options such as the S3 region). Ordered after
+  # the backup unit so it never overlaps the prune, which locks the
+  # repository.
+  restoreTest = name:
+    let
+      backup = config.services.restic.backups.${name};
+      backupUnit = config.systemd.services."restic-backups-${name}";
+      restic = "${lib.getExe backup.package}${lib.concatMapStrings (o: " -o ${o}") backup.extraOptions} --no-cache";
+    in
+    {
+      description = "Restore test for restic repository ${name}";
+      after = [ "network-online.target" "restic-backups-${name}.service" ];
+      wants = [ "network-online.target" ];
+      environment = lib.filterAttrs
+        (n: v: lib.hasPrefix "RESTIC_" n && n != "RESTIC_CACHE_DIR" && v != null)
+        backupUnit.environment;
+      serviceConfig = {
+        Type = "oneshot";
+        PrivateTmp = true;
+      } // lib.optionalAttrs (backup.environmentFile != null) {
+        EnvironmentFile = backup.environmentFile;
+      };
+      script = ''
+        tmp=$(mktemp -d)
+        ${restic} restore latest --include ${canaryDir} --target "$tmp"
+        (cd "$tmp${canaryDir}" && sha256sum -c canary.sha256)
+        cat > ${textfileDir}/restic-restore-${name}.prom.tmp <<EOF
+        restic_restore_test_last_success_timestamp_seconds{repo="${name}"} $(date +%s)
+        EOF
+        mv ${textfileDir}/restic-restore-${name}.prom.tmp ${textfileDir}/restic-restore-${name}.prom
+      '';
+    };
+
+  restoreTimer = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = daily "05:30";
+  };
 in
 {
   fileSystems.${mount} = {
@@ -134,8 +196,20 @@ in
     serviceConfig.ExecStartPost = "${writeMetrics "b2"}";
   };
 
+  systemd.services.restic-restore-test-local = restoreTest "local" // {
+    unitConfig.RequiresMountsFor = mount;
+  };
+  systemd.services.restic-restore-test-b2 = restoreTest "b2";
+  systemd.timers.restic-restore-test-local = restoreTimer;
+  systemd.timers.restic-restore-test-b2 = restoreTimer;
+
   systemd.tmpfiles.settings.resticMetrics.${textfileDir}.d = {
     mode = "0755";
+    user = "root";
+    group = "root";
+  };
+  systemd.tmpfiles.settings.resticCanary.${canaryDir}.d = {
+    mode = "0700";
     user = "root";
     group = "root";
   };

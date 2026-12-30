@@ -213,6 +213,231 @@
         { "refId": "A", "queryType": "instant", "expr": "PRIORITY:in(0, 1, 2, 3)", "maxLines": 500 }
       ],
       "options": { "showTime": true, "wrapLogMessage": true, "sortOrder": "Descending", "enableLogDetails": true }
+    },
+    {
+      "id": 14,
+      "type": "row",
+      "title": "Backups & drives",
+      "gridPos": { "x": 0, "y": 40, "w": 24, "h": 1 },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "Since last backup",
+      "description": "Time since each restic repository (local = USB drive, b2 = Backblaze) last finished a backup successfully. Both run nightly (03:30 and 04:30), so this should stay under a day. Orange means a night was missed; red (36 hours) also sends an alert. Debug with `systemctl status restic-backups-<repo>`.",
+      "gridPos": { "x": 0, "y": 41, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "time() - restic_backup_last_success_timestamp_seconds", "legendFormat": "{{repo}}", "instant": true }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1,
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 93600 }, { "color": "red", "value": 129600 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "textMode": "value_and_name", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 16,
+      "type": "stat",
+      "title": "Since last restore test",
+      "description": "Time since each repository last passed its restore test (05:30 nightly): restoring a fresh random file from the latest snapshot and checking its checksum. Orange means a night was missed; red (36 hours) also sends an alert. Debug with `systemctl status restic-restore-test-<repo>`.",
+      "gridPos": { "x": 6, "y": 41, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "time() - restic_restore_test_last_success_timestamp_seconds", "legendFormat": "{{repo}}", "instant": true }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1,
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 93600 }, { "color": "red", "value": 129600 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "textMode": "value_and_name", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "title": "Backup drive used",
+      "description": "How full the USB backup drive (/mnt/backup) is. Restic keeps 7 daily, 4 weekly and 12 monthly snapshots, so this grows slowly. An alert fires above 85%. No value means the drive isn't mounted.",
+      "gridPos": { "x": 12, "y": 41, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "1 - node_filesystem_avail_bytes{mountpoint=\"/mnt/backup\"} / node_filesystem_size_bytes{mountpoint=\"/mnt/backup\"}" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 0.75 }, { "color": "red", "value": 0.85 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 18,
+      "type": "stat",
+      "title": "Backed-up data vs drive",
+      "description": "Size of everything the last local backup covered, as a share of the backup drive's capacity. The server's disk is bigger than the backup drive; if this nears 100%, one copy of the data won't fit, let alone the history. An alert fires above 85%.",
+      "gridPos": { "x": 16, "y": 41, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "restic_backup_source_bytes{repo=\"local\"} / scalar(node_filesystem_size_bytes{mountpoint=\"/mnt/backup\"})" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 0.6 }, { "color": "red", "value": 0.85 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 19,
+      "type": "stat",
+      "title": "NVMe health",
+      "description": "The NVMe drive's own verdict: OK unless it fails its SMART health check or sets any critical warning (spare blocks low, overheating, read-only, reliability degraded). PROBLEM also sends an alert; check `sudo smartctl -a /dev/nvme0n1` and make sure backups are current.",
+      "gridPos": { "x": 20, "y": 41, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "min(smartctl_device_smart_status) * (max(smartctl_device_critical_warning) == bool 0)", "instant": true }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "PROBLEM", "color": "red" }, "1": { "text": "OK", "color": "green" } } }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 1 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 20,
+      "type": "stat",
+      "title": "NVMe life used",
+      "description": "The manufacturer's estimate of how much of the drive's rated write endurance is used. It climbs slowly over years. An alert fires above 80%.",
+      "gridPos": { "x": 0, "y": 45, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "smartctl_device_percentage_used" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 70 }, { "color": "red", "value": 80 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 21,
+      "type": "stat",
+      "title": "NVMe spare blocks",
+      "description": "Reserve cells the drive swaps in for worn-out ones. Starts at 100% and should stay there for a long time. The drive's own threshold is 5%; an alert fires within 10 points of it.",
+      "gridPos": { "x": 4, "y": 45, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "smartctl_device_available_spare" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "orange", "value": 15 }, { "color": "green", "value": 50 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 22,
+      "type": "stat",
+      "title": "NVMe media errors",
+      "description": "Data the drive couldn't read or write correctly, over its whole life. Should be 0; anything else sends an alert and is an early sign of failure.",
+      "gridPos": { "x": 8, "y": 45, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "smartctl_device_media_errors", "instant": true }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 1 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "background", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 23,
+      "type": "stat",
+      "title": "Backed-up data",
+      "description": "Size of everything each repository's latest backup covered (before deduplication and compression). Growth here is new music, books or service data.",
+      "gridPos": { "x": 12, "y": 45, "w": 12, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "restic_backup_source_bytes", "legendFormat": "{{repo}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "bytes", "decimals": 2, "color": { "mode": "fixed", "fixedColor": "text" } }, "overrides": [] },
+      "options": { "colorMode": "none", "graphMode": "area", "textMode": "value_and_name", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 24,
+      "type": "timeseries",
+      "title": "NVMe temperature",
+      "description": "Drive temperature. An alert fires if it stays above 70 °C for 15 minutes; the drive itself starts throttling at 85 °C.",
+      "gridPos": { "x": 0, "y": 49, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "smartctl_device_temperature{temperature_type=\"current\"}", "legendFormat": "{{device}}" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "custom": { "thresholdsStyle": { "mode": "line" } },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 70 } ] }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 25,
+      "type": "timeseries",
+      "title": "Disk space used",
+      "description": "The server's root disk and the USB backup drive over time. Alerts fire above 85%.",
+      "gridPos": { "x": 12, "y": 49, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "1 - node_filesystem_avail_bytes{mountpoint=~\"/|/mnt/backup\"} / node_filesystem_size_bytes{mountpoint=~\"/|/mnt/backup\"}", "legendFormat": "{{mountpoint}}" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "custom": { "thresholdsStyle": { "mode": "line" } },
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 0.85 } ] }
+        },
+        "overrides": []
+      }
     }
   ]
 }
