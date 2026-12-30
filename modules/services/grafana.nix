@@ -239,6 +239,56 @@ in
                 for = "5m";
                 summary = "Prometheus can't scrape {{ $labels.job }}.";
               })
+              # NVMe health, from smartctl_exporter (prometheus.nix).
+              (rule {
+                uid = "drive-problem";
+                title = "Drive reports a problem";
+                # Non-zero if the drive sets any critical warning bit or
+                # fails its SMART health check.
+                expr = "max by (device) (smartctl_device_critical_warning) + max by (device) (1 - smartctl_device_smart_status)";
+                op = "gt";
+                threshold = 0;
+                for = "5m";
+                summary = "{{ $labels.device }} reports a health problem. Check `sudo smartctl -a /dev/{{ $labels.device }}` and make sure backups are current.";
+              })
+              (rule {
+                uid = "drive-spare-low";
+                title = "Drive spare blocks low";
+                # Points (percent) of spare left above the drive's own
+                # threshold, where it sets a critical warning.
+                expr = "max by (device) (smartctl_device_available_spare) - max by (device) (smartctl_device_available_spare_threshold)";
+                op = "lt";
+                threshold = 10;
+                for = "15m";
+                summary = "{{ $labels.device }} is within {{ humanize $values.A.Value }} points of its spare-block threshold. Plan to replace it.";
+              })
+              (rule {
+                uid = "drive-media-errors";
+                title = "Drive media errors";
+                expr = "smartctl_device_media_errors";
+                op = "gt";
+                threshold = 0;
+                for = "5m";
+                summary = "{{ $labels.device }} has logged {{ humanize $values.A.Value }} media errors (data it couldn't read or write). Check `sudo smartctl -a /dev/{{ $labels.device }}`.";
+              })
+              (rule {
+                uid = "drive-worn";
+                title = "Drive wearing out";
+                expr = "smartctl_device_percentage_used";
+                op = "gt";
+                threshold = 80;
+                for = "15m";
+                summary = "{{ $labels.device }} has used {{ humanize $values.A.Value }}% of its rated life.";
+              })
+              (rule {
+                uid = "drive-hot";
+                title = "Drive running hot";
+                expr = ''smartctl_device_temperature{temperature_type="current"}'';
+                op = "gt";
+                threshold = 70;
+                for = "15m";
+                summary = "{{ $labels.device }} is at {{ humanize $values.A.Value }}°C. Check airflow.";
+              })
             ];
           }
         ];
