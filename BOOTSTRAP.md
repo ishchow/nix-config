@@ -2,7 +2,7 @@
 
 How to get a machine running from scratch, whether it's a new host or a reinstall of `ceres`. The repo declares almost everything. This file covers what it doesn't: which keys go where, which logins to do by hand, and what to set up in outside accounts.
 
-This is about getting the services running. It doesn't cover backing up or restoring their data.
+This is about getting the services running, including nightly backups. It doesn't cover restoring data from a backup.
 
 The examples use `ceres` and its LAN IP `192.168.1.97`. Change them for another host.
 
@@ -135,6 +135,18 @@ These are already set up. Only touch them if something changes (new IP, new doma
 ### Forgejo (git)
 1. Store a password as `forgejo_admin_password`, then log in at https://git.ishaat.party as `ishaat`. To change the password, change the secret; a change made in the web UI is undone on the next restart.
 2. Under Settings → SSH/GPG Keys, add your laptop's public key. Then clone with `git clone forgejo@git.ishaat.party:ishaat/<repo>.git`.
+
+### Restic (backups)
+1. `restic_password` encrypts the backups. Make it with `openssl rand -base64 32` and keep a copy in Bitwarden. Without it, the backups can't be read.
+2. Backups go to a USB drive formatted as XFS with the label `backup`. The drive already set up is a 2 TB Seagate. To format a new drive, check that `<disk>` is the USB drive (`lsblk -o NAME,SIZE,TRAN,MODEL`), because this wipes it:
+   ```sh
+   DISK=/dev/disk/by-id/usb-<disk>
+   sudo wipefs -a "$DISK"
+   echo 'label: gpt
+   type=linux' | sudo sfdisk "$DISK"
+   sudo mkfs.xfs -L backup "${DISK}-part1"
+   ```
+3. Plug the drive in. Then, so you don't wait until 03:30, run the first backup now: `sudo systemctl start restic-backups-local`. When it finishes, `sudo restic-local snapshots` lists the snapshot.
 
 ### ntfy (alert notifications)
 1. `ntfy_password_hash` is the bcrypt hash of the phone's ntfy password, not the password itself. Choose a password and save it in Bitwarden, then run `nix shell nixpkgs#ntfy-sh -c ntfy user hash`, enter the password, and store the output (`$2a$...`) with `just secrets`. To change the password, store a new hash.

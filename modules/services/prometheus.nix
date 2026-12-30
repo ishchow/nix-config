@@ -3,7 +3,9 @@
 #
 # Targets:
 # - node: host CPU, memory, disk, network, and systemd unit states (the
-#   systemd collector), via node_exporter.
+#   systemd collector), via node_exporter. Its textfile collector also
+#   serves the *.prom files in /var/lib/node-exporter-textfile (restic.nix
+#   writes backup metrics there).
 # - caddy: requests, latency and errors per site, from Caddy's admin endpoint
 #   (`metrics` is turned on in caddy.nix).
 # - gatus: results and latency of each uptime check (gatus.nix).
@@ -28,6 +30,7 @@ in
       listenAddress = "127.0.0.1";
       port = 9100;
       enabledCollectors = [ "systemd" ];
+      extraFlags = [ "--collector.textfile.directory=/var/lib/node-exporter-textfile" ];
     };
 
     scrapeConfigs = [

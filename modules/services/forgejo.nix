@@ -14,7 +14,7 @@
 # `just secrets`, not in the web UI. The forgejo CLI only takes the password
 # as an argument, so it's briefly visible in the process list while the
 # service starts.
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   cfg = config.services.forgejo;
@@ -52,7 +52,7 @@ in
     # Runs after the module's pre-start (config, migrations).
     preStart = lib.mkAfter ''
       pw=$(cat "$CREDENTIALS_DIRECTORY/admin_password")
-      if ${exe} admin user list --admin | awk 'NR > 1 { print $2 }' | grep -qx ${username}; then
+      if ${exe} admin user list --admin | ${lib.getExe pkgs.gawk} 'NR > 1 { print $2 }' | grep -qx ${username}; then
         ${exe} admin user change-password --username ${username} \
           --password "$pw" --must-change-password=false
       else

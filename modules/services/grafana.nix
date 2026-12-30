@@ -191,14 +191,35 @@ in
                 for = "5m";
                 summary = "{{ $labels.name }} has failed. Check `systemctl status {{ $labels.name }}`.";
               })
+              # The root disk and the backup drive (restic.nix).
               (rule {
                 uid = "disk-full";
                 title = "Disk almost full";
-                expr = ''100 * (1 - node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})'';
+                expr = ''100 * (1 - node_filesystem_avail_bytes{mountpoint=~"/|/mnt/backup"} / node_filesystem_size_bytes{mountpoint=~"/|/mnt/backup"})'';
                 op = "gt";
                 threshold = 85;
                 for = "15m";
-                summary = "Root filesystem is {{ humanize $values.A.Value }}% full.";
+                summary = "{{ $labels.mountpoint }} is {{ humanize $values.A.Value }}% full.";
+              })
+              # A failed backup is caught by "Unit failed" above. These two
+              # read the metrics restic.nix writes after each successful run.
+              (rule {
+                uid = "backup-stale";
+                title = "Backup overdue";
+                expr = "time() - restic_backup_last_success_timestamp_seconds";
+                op = "gt";
+                threshold = 36 * 3600;
+                for = "5m";
+                summary = "No successful backup for {{ humanizeDuration $values.A.Value }}. Is the backup drive plugged in? Check `systemctl status restic-backups-local`.";
+              })
+              (rule {
+                uid = "backup-too-big";
+                title = "Backup outgrowing drive";
+                expr = ''100 * restic_backup_source_bytes / scalar(node_filesystem_size_bytes{mountpoint="/mnt/backup"})'';
+                op = "gt";
+                threshold = 85;
+                for = "15m";
+                summary = "The data being backed up is {{ humanize $values.A.Value }}% of the backup drive's size. Soon it won't fit: get a bigger drive or back up less.";
               })
               (rule {
                 uid = "memory-high";
