@@ -86,6 +86,12 @@
         reverse_proxy 127.0.0.1:8083
       }
 
+      # Kavita (kavita.nix)
+      @kavita host kavita.ishaat.party
+      handle @kavita {
+        reverse_proxy 127.0.0.1:5000
+      }
+
       # CrossPoint Sync (crosspoint-sync.nix). The account comes from config,
       # so block sign-up from outside.
       @crosspoint host crosspoint.ishaat.party

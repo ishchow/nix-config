@@ -17,7 +17,7 @@
 # (a key limited to the bucket). The bucket keeps only the latest version of
 # each file, so data restic prunes is really deleted.
 #
-# What's backed up: /var/lib (service state), /srv (books, music) and /home.
+# What's backed up: /var/lib (service state), /srv (books, music, Kavita libraries) and /home.
 # Prometheus and VictoriaLogs data is left out: it's large, short-lived and
 # rebuilds itself. Services that keep SQLite databases are stopped during
 # each backup, so the copies are consistent. A nightly incremental run takes
@@ -78,6 +78,7 @@ let
     "crosspoint-sync.service"
     "forgejo.service"
     "grafana.service"
+    "kavita.service"
     "navidrome.service"
     "phpfpm-freshrss.service"
     "readeck.service"

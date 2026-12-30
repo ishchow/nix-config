@@ -19,6 +19,7 @@ Hosts: `ceres` (HP EliteDesk 705 G4).
 ## Where data lives
 - `/var/lib/<service>`: the service's own private state (databases, caches, config it writes). The NixOS module creates and owns it, usually readable only by the service user. Leave it to the service.
 - `/srv/<kind>` (e.g. `/srv/music`): content the user manages and the host serves. It is owned by `nixos` so files can be copied in over SSH without root. Services get read access through world-readable permissions (`0755`). Since the content isn't tied to one service, another service could replace or join it and point at the same folder. Create it with `systemd.tmpfiles` in the service module (see `modules/services/navidrome.nix`).
+- `/srv/kavita/<library>`: the exception. Kavita serves several libraries (textbooks now, maybe books and manga later), so its content sits under one folder with a subfolder per library, named after the app. Same ownership and permissions as the rest of `/srv`.
 
 ## Commands
 Run from `/etc/nixos` with `just` (see `justfile`). The host defaults to `hostname`; to choose one, use `just host=<name> <recipe>`. Flakes only see files git tracks, so run `git add` on new files before building.

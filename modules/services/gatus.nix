@@ -62,6 +62,12 @@ in
           conditions = [ "[STATUS] == 200" ];
         }
         {
+          name = "kavita";
+          url = "http://127.0.0.1:5000/api/health";
+          interval = "5m";
+          conditions = [ "[STATUS] == 200" ];
+        }
+        {
           name = "crosspoint-sync";
           url = "http://127.0.0.1:8090/healthz";
           interval = "5m";

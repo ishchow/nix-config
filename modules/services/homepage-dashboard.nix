@@ -62,6 +62,13 @@
             };
           }
           {
+            Kavita = {
+              icon = "kavita.png";
+              href = "https://kavita.ishaat.party";
+              description = "Reading library";
+            };
+          }
+          {
             Readeck = {
               icon = "readeck.png";
               href = "https://later.ishaat.party";

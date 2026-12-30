@@ -19,6 +19,7 @@
       ../../modules/services/gatus.nix
       ../../modules/services/grafana.nix
       ../../modules/services/homepage-dashboard.nix
+      ../../modules/services/kavita.nix
       ../../modules/services/navidrome.nix
       ../../modules/services/ntfy.nix
       ../../modules/services/prometheus.nix
