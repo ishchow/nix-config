@@ -64,3 +64,19 @@ OneDrive files on the Mac are `700` (owner only), and rsync carries that over, e
 - `hosts/<name>/`: per-machine config
 
 See `AGENTS.md` for how to add hosts and services, and `BOOTSTRAP.md` for setting up a machine from scratch (keys, logins, outside accounts).
+
+## Backups
+
+Backups run nightly (see `modules/services/restic.nix`). To run one now, for both repositories (one after the other):
+
+```sh
+sudo systemctl start restic-backups-local restic-backups-b2
+```
+
+Look around with `restic-local` or `restic-b2` (wrappers already set up with the repository and password):
+
+```sh
+sudo restic-local snapshots                              # list snapshots
+sudo restic-local ls --recursive latest /srv/kavita      # files in the latest snapshot (without --recursive, only the top level)
+sudo restic-local restore latest --include /srv/kavita --target /tmp/restore   # restore into /tmp/restore
+```
