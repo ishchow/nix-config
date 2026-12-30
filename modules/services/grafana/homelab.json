@@ -388,16 +388,16 @@
     },
     {
       "id": 23,
-      "type": "stat",
+      "type": "bargauge",
       "title": "Backed-up data",
       "description": "Size of everything each repository's latest backup covered (before deduplication and compression). Growth here is new music, books or service data.",
       "gridPos": { "x": 12, "y": 45, "w": 12, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
-        { "refId": "A", "expr": "restic_backup_source_bytes", "legendFormat": "{{repo}}" }
+        { "refId": "A", "expr": "sum by (repo) (restic_backup_source_bytes)", "legendFormat": "{{repo}}", "instant": true }
       ],
-      "fieldConfig": { "defaults": { "unit": "bytes", "decimals": 2, "color": { "mode": "palette-classic" } }, "overrides": [] },
-      "options": { "colorMode": "value", "graphMode": "none", "textMode": "value_and_name", "reduceOptions": { "calcs": ["lastNotNull"] } }
+      "fieldConfig": { "defaults": { "displayName": "${__field.labels.repo}", "unit": "bytes", "decimals": 2, "min": 0, "color": { "mode": "palette-classic" } }, "overrides": [] },
+      "options": { "orientation": "horizontal", "displayMode": "basic", "valueMode": "color", "namePlacement": "left", "showUnfilled": true, "reduceOptions": { "calcs": ["lastNotNull"] } }
     },
     {
       "id": 24,
