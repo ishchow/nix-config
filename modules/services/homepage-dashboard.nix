@@ -76,6 +76,13 @@
             };
           }
           {
+            Immich = {
+              icon = "immich.png";
+              href = "https://photos.ishaat.party";
+              description = "Photos and videos";
+            };
+          }
+          {
             Readeck = {
               icon = "readeck.png";
               href = "https://later.ishaat.party";

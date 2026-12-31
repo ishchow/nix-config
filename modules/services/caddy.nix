@@ -124,6 +124,14 @@
         reverse_proxy 127.0.0.1:2586
       }
 
+      # Immich (immich.nix). The admin account comes from config, so block
+      # admin sign-up from outside.
+      @photos host photos.ishaat.party
+      handle @photos {
+        respond /api/auth/admin-sign-up 403
+        reverse_proxy 127.0.0.1:2283
+      }
+
       # Fallback for otherwise unhandled domains
       handle {
         abort

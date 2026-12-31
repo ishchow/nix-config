@@ -17,10 +17,12 @@
 # (a key limited to the bucket). The bucket keeps only the latest version of
 # each file, so data restic prunes is really deleted.
 #
-# What's backed up: /var/lib (service state), /srv (books, music, Kavita libraries), /home
-# and /etc/opencloud (secrets OpenCloud generated, needed with its state).
-# Prometheus and VictoriaLogs data is left out: it's large, short-lived and
-# rebuilds itself. Services that keep SQLite databases are stopped during
+# What's backed up: /var/lib (service state, including Immich's photos), /srv
+# (books, music, Kavita libraries), /home and /etc/opencloud (secrets
+# OpenCloud generated, needed with its state). Prometheus and VictoriaLogs
+# data is left out: it's large, short-lived and rebuilds itself. So are
+# Immich's thumbnails and transcoded videos, which it regenerates. Services
+# that keep databases (SQLite, and PostgreSQL for Immich) are stopped during
 # each backup, so the copies are consistent. A nightly incremental run takes
 # about a minute, and Gatus only alerts after 10 minutes down. The b2 unit
 # is ordered after the local one, so if both are due at once (catching up
@@ -74,16 +76,21 @@ let
   '';
 
   # Stopped before a backup and started again after it, even if it fails.
-  sqliteServices = lib.concatStringsSep " " [
+  stoppedServices = lib.concatStringsSep " " [
     "calibre-web.service"
     "crosspoint-sync.service"
     "forgejo.service"
     "grafana.service"
+    # PostgreSQL's only user is Immich. Stopping it stops immich-server too
+    # (it requires postgresql.target), but starting it doesn't start Immich
+    # again, so immich-server is listed as well.
+    "immich-server.service"
     "kavita.service"
     "navidrome.service"
     # OpenCloud keeps bolt and NATS stores, and search indexes.
     "opencloud.service"
     "phpfpm-freshrss.service"
+    "postgresql.service"
     "readeck.service"
     # Speedtest Tracker's scheduler (timer) and queue worker also write its
     # database.
@@ -101,6 +108,8 @@ let
       "/var/lib/prometheus2"
       "/var/lib/victorialogs"
       "/var/lib/private/victorialogs"
+      "/var/lib/immich/thumbs"
+      "/var/lib/immich/encoded-video"
     ];
     pruneOpts = [
       "--keep-daily 7"
@@ -111,9 +120,9 @@ let
     runCheck = true;
     backupPrepareCommand = ''
       ${writeCanary}
-      ${pkgs.systemd}/bin/systemctl stop ${sqliteServices}
+      ${pkgs.systemd}/bin/systemctl stop ${stoppedServices}
     '';
-    backupCleanupCommand = "${pkgs.systemd}/bin/systemctl start ${sqliteServices}";
+    backupCleanupCommand = "${pkgs.systemd}/bin/systemctl start ${stoppedServices}";
   };
 
   # Runs at the next boot if the host was off at the scheduled time.

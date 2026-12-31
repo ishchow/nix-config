@@ -127,6 +127,10 @@ These are already set up. Only touch them if something changes (new IP, new doma
 1. `grafana_secret_key` encrypts secrets Grafana stores in its database. Make it with `openssl rand -hex 32` and keep a copy in Bitwarden. A new key makes those stored secrets unreadable.
 2. Log in at https://grafana.ishaat.party as `admin` with the password from the `grafana_admin_password` secret. Grafana only reads that secret the first time it starts, so to change the password later, do it in Grafana.
 
+### Immich (photos)
+1. Store a password as `immich_admin_password` (make one with `openssl rand -base64 24`) and keep a copy in Bitwarden, then log in at https://photos.ishaat.party as `ishaat@ishaat.party`. Immich only reads that secret on first setup, so to change the password later, do it in Immich.
+2. On your phone, install the Immich app, set the server to `https://photos.ishaat.party`, log in, and turn on backup.
+
 ### Kavita (textbooks)
 1. `kavita_token_key` signs logins. Make it with `head -c 64 /dev/urandom | base64 --wrap=0`. A new key signs everyone out.
 2. Store a password as `kavita_admin_password` (at least 6 characters) and keep a copy in Bitwarden, then log in at https://kavita.ishaat.party as `admin`. Kavita only reads that secret on first setup, so to change the password later, do it in Kavita.
