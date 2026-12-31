@@ -473,6 +473,178 @@
         "overrides": []
       },
       "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 28,
+      "type": "row",
+      "title": "Power",
+      "gridPos": { "x": 0, "y": 65, "w": 24, "h": 1 },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 29,
+      "type": "stat",
+      "title": "CPU package power",
+      "description": "Power the CPU package (cores, iGPU, memory controller) draws, by its own RAPL estimate. Wall power is higher: RAM, the NVMe, fans and PSU losses come on top.",
+      "gridPos": { "x": 0, "y": 66, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(node_rapl_package_joules_total[5m]))" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "suffix: W", "decimals": 1 }, "overrides": [] },
+      "options": { "colorMode": "none", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 30,
+      "type": "stat",
+      "title": "Package power, 24h average",
+      "description": "Average CPU package power over the last 24 hours. Multiply by 8.76 for kWh per year (package only, not wall power).",
+      "gridPos": { "x": 4, "y": 66, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "avg_over_time(sum(rate(node_rapl_package_joules_total[5m]))[24h:1m])", "instant": true }
+      ],
+      "fieldConfig": { "defaults": { "unit": "suffix: W", "decimals": 1 }, "overrides": [] },
+      "options": { "colorMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 31,
+      "type": "stat",
+      "title": "Time in deepest idle state",
+      "description": "Share of CPU time, averaged over all threads, spent in C2: the deepest idle state the kernel can pick on this CPU (acpi_idle offers POLL, C1, C2). The package can only drop into its own low-power states while the cores sit here, so higher is better on a mostly idle server.",
+      "gridPos": { "x": 8, "y": 66, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(cpuidle_state_time_seconds_total{state=\"C2\"}[5m])) / count(count by (cpu) (cpuidle_state_time_seconds_total))" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "orange", "value": null }, { "color": "green", "value": 0.8 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 32,
+      "type": "stat",
+      "title": "Wakeups per second",
+      "description": "How often a CPU thread leaves idle, summed over all threads (idle-state entries per second). Each wakeup costs energy and cuts short deep idle; a jump usually means a service started polling. Fewer is better.",
+      "gridPos": { "x": 12, "y": 66, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(cpuidle_state_entries_total[5m]))" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short", "decimals": 0 }, "overrides": [] },
+      "options": { "colorMode": "none", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 33,
+      "type": "stat",
+      "title": "CPU frequency",
+      "description": "Average clock across threads, as cpufreq reports it (acpi-cpufreq, schedutil governor). 1.6 GHz is the lowest P-state; it boosts above 3.2 GHz under load.",
+      "gridPos": { "x": 16, "y": 66, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "avg(node_cpu_scaling_frequency_hertz)" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "hertz", "decimals": 2 }, "overrides": [] },
+      "options": { "colorMode": "none", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 34,
+      "type": "stat",
+      "title": "CPU temperature",
+      "description": "Tctl from k10temp, the CPU's control temperature.",
+      "gridPos": { "x": 20, "y": 66, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "max(node_hwmon_temp_celsius and on (chip) node_hwmon_chip_names{chip_name=\"k10temp\"})" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 75 }, { "color": "red", "value": 90 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 35,
+      "type": "timeseries",
+      "title": "CPU power vs load",
+      "description": "CPU package power by RAPL (cores, iGPU, memory controller, I/O). CPU busy (right axis) shows how much work that power bought. A high floor while busy stays near 0 is idle waste. There's no per-core line: on this Zen 1 CPU the kernel's RAPL \"core\" counter reads a single core, not all four.",
+      "gridPos": { "x": 0, "y": 70, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(node_rapl_package_joules_total[5m]))", "legendFormat": "package" },
+        { "refId": "B", "expr": "1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))", "legendFormat": "CPU busy" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "suffix: W", "decimals": 1, "min": 0, "custom": { "lineWidth": 2 } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "CPU busy" }, "properties": [ { "id": "unit", "value": "percentunit" }, { "id": "max", "value": 1 }, { "id": "custom.axisPlacement", "value": "right" }, { "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [10, 10] } }, { "id": "color", "value": { "mode": "fixed", "fixedColor": "text" } } ] }
+        ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 36,
+      "type": "timeseries",
+      "title": "Idle states",
+      "description": "Where CPU time goes, averaged over all threads, stacked to 100%: running, POLL (busy-wait, costly), C1 (clock halted, quick to wake) and C2 (deepest, cores power-gated). The kernel picks a shallower state when it expects a wakeup soon, so frequent wakeups push time out of C2.",
+      "gridPos": { "x": 12, "y": 70, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "1 - sum(rate(cpuidle_state_time_seconds_total[5m])) / count(count by (cpu) (cpuidle_state_time_seconds_total))", "legendFormat": "running" },
+        { "refId": "B", "expr": "sum by (state) (rate(cpuidle_state_time_seconds_total[5m])) / scalar(count(count by (cpu) (cpuidle_state_time_seconds_total)))", "legendFormat": "{{state}}" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "percentunit", "min": 0, "max": 1, "custom": { "fillOpacity": 60, "stacking": { "mode": "normal" }, "lineWidth": 1 } },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 37,
+      "type": "timeseries",
+      "title": "Wakeups per second by idle state",
+      "description": "Idle-state entries per second, summed over all threads, by the state the CPU went into. Compare with the error logs and request rate above to find what keeps waking it.",
+      "gridPos": { "x": 0, "y": 78, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (state) (rate(cpuidle_state_entries_total[5m]))", "legendFormat": "{{state}}" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "min": 0, "custom": { "fillOpacity": 40, "stacking": { "mode": "normal" } } },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
+    },
+    {
+      "id": 38,
+      "type": "timeseries",
+      "title": "CPU frequency and temperature",
+      "description": "Average and fastest thread clock (left), and Tctl temperature (right).",
+      "gridPos": { "x": 12, "y": 78, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "avg(node_cpu_scaling_frequency_hertz)", "legendFormat": "average clock" },
+        { "refId": "B", "expr": "max(node_cpu_scaling_frequency_hertz)", "legendFormat": "fastest thread" },
+        { "refId": "C", "expr": "max(node_hwmon_temp_celsius and on (chip) node_hwmon_chip_names{chip_name=\"k10temp\"})", "legendFormat": "temperature" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "hertz", "decimals": 2, "custom": { "lineWidth": 2 } },
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "temperature" }, "properties": [ { "id": "unit", "value": "celsius" }, { "id": "decimals", "value": 0 }, { "id": "custom.axisPlacement", "value": "right" } ] }
+        ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } }
     }
   ]
 }

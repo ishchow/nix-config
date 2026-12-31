@@ -15,14 +15,70 @@
 #   temperature) via smartctl_exporter, read at most once a minute. Only the
 #   NVMe is listed: the USB backup drive's enclosure doesn't pass SMART
 #   through.
+#
+# Power (the dashboard's "Power" row):
+# - CPU package energy from RAPL, via node_exporter's rapl collector
+#   (node_rapl_package_joules_total; its "core" counter covers only one
+#   core on Zen 1, so the dashboard skips it). The kernel makes energy_uj
+#   root-only, because fine-grained power readings can leak secrets from
+#   other processes (the "Platypus" attack). A udev rule lets only the
+#   node-exporter group read it. RAPL is the CPU's own estimate of its
+#   package (cores, iGPU, memory controller), not wall power: RAM, the NVMe,
+#   fans and PSU losses come on top.
+# - Idle states (C-states): node_exporter has no collector for them, so
+#   cpuidle-metrics copies each CPU's /sys/.../cpuidle counters into the
+#   textfile directory every 15s, as cpuidle_state_time_seconds_total and
+#   cpuidle_state_entries_total{cpu, state}.
+# - Frequency (cpufreq collector) and the k10temp temperature (hwmon) are
+#   node_exporter defaults.
 { config, pkgs, ... }:
 
 let
   local = port: [ { targets = [ "127.0.0.1:${toString port}" ]; } ];
   node = config.services.prometheus.exporters.node;
   smartctl = config.services.prometheus.exporters.smartctl;
+  textfileDir = "/var/lib/node-exporter-textfile";
+
+  # sysfs reports idle time in microseconds; printed here as seconds.
+  writeCpuidle = pkgs.writeShellScript "cpuidle-metrics" ''
+    set -euo pipefail
+    out=${textfileDir}/cpuidle.prom
+    while :; do
+      {
+        echo "# HELP cpuidle_state_time_seconds_total Time a CPU spent in an idle state."
+        echo "# TYPE cpuidle_state_time_seconds_total counter"
+        echo "# HELP cpuidle_state_entries_total Times a CPU entered an idle state."
+        echo "# TYPE cpuidle_state_entries_total counter"
+        for d in /sys/devices/system/cpu/cpu[0-9]*/cpuidle/state[0-9]*; do
+          cpu=''${d#/sys/devices/system/cpu/cpu}; cpu=''${cpu%%/*}
+          read -r name < "$d/name"; read -r us < "$d/time"; read -r n < "$d/usage"
+          printf 'cpuidle_state_time_seconds_total{cpu="%s",state="%s"} %d.%06d\n' "$cpu" "$name" $((us / 1000000)) $((us % 1000000))
+          printf 'cpuidle_state_entries_total{cpu="%s",state="%s"} %s\n' "$cpu" "$name" "$n"
+        done
+      } > "$out.tmp"
+      mv "$out.tmp" "$out"
+      sleep 15
+    done
+  '';
 in
 {
+  # Re-run on a live system with `sudo udevadm trigger -s powercap`.
+  services.udev.extraRules = ''
+    SUBSYSTEM=="powercap", KERNEL=="intel-rapl:*", RUN+="${pkgs.coreutils}/bin/chgrp node-exporter /sys%p/energy_uj", RUN+="${pkgs.coreutils}/bin/chmod g+r /sys%p/energy_uj"
+  '';
+
+  systemd.services.cpuidle-metrics = {
+    description = "Export CPU idle-state counters for node_exporter";
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      ExecStart = writeCpuidle;
+      Restart = "always";
+      Nice = 19;
+      ProtectSystem = "strict";
+      ReadWritePaths = [ textfileDir ];
+    };
+  };
+
   # `sudo smartctl -a /dev/nvme0n1` for a closer look when a drive alert fires.
   environment.systemPackages = [ pkgs.smartmontools ];
 
@@ -38,7 +94,7 @@ in
       listenAddress = "127.0.0.1";
       port = 9100;
       enabledCollectors = [ "systemd" ];
-      extraFlags = [ "--collector.textfile.directory=/var/lib/node-exporter-textfile" ];
+      extraFlags = [ "--collector.textfile.directory=${textfileDir}" ];
     };
 
     exporters.smartctl = {
