@@ -18,7 +18,7 @@
 # each file, so data restic prunes is really deleted.
 #
 # What's backed up: /var/lib (service state, including Immich's photos), /srv
-# (books, music, Kavita libraries), /home and /etc/opencloud (secrets
+# (books, music, manga, Kavita libraries), /home and /etc/opencloud (secrets
 # OpenCloud generated, needed with its state). Prometheus and VictoriaLogs
 # data is left out: it's large, short-lived and rebuilds itself. So are
 # Immich's thumbnails and transcoded videos, which it regenerates. Services
@@ -99,6 +99,8 @@ let
     "phpfpm-speedtest-tracker.service"
     "speedtest-tracker-queue-worker.service"
     "speedtest-tracker-scheduler.timer"
+    # H2 database.
+    "suwayomi-server.service"
   ];
 
   # Settings both repositories share.

@@ -68,6 +68,13 @@ in
           conditions = [ "[STATUS] == 200" ];
         }
         {
+          name = "suwayomi";
+          # No health endpoint; the login page loads without a session.
+          url = "http://127.0.0.1:4567/login.html";
+          interval = "5m";
+          conditions = [ "[STATUS] == 200" ];
+        }
+        {
           name = "opencloud";
           url = "http://127.0.0.1:9200/status.php";
           interval = "5m";
