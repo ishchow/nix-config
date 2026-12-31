@@ -92,6 +92,12 @@
         reverse_proxy 127.0.0.1:5000
       }
 
+      # OpenCloud (opencloud.nix)
+      @cloud host cloud.ishaat.party
+      handle @cloud {
+        reverse_proxy 127.0.0.1:9200
+      }
+
       # CrossPoint Sync (crosspoint-sync.nix). The account comes from config,
       # so block sign-up from outside.
       @crosspoint host crosspoint.ishaat.party
