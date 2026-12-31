@@ -9,6 +9,7 @@
   "editable": false,
   "links": [
     { "title": "Node Exporter Full", "type": "link", "url": "/d/rYdddlPWk", "icon": "dashboard" },
+    { "title": "Processes", "type": "link", "url": "/d/process-exporter-with-tree", "icon": "dashboard" },
     { "title": "Explore logs", "type": "link", "url": "/explore?left=%7B%22datasource%22:%22victorialogs%22%7D", "icon": "doc" }
   ],
   "panels": [

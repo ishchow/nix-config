@@ -15,6 +15,19 @@
 #   temperature) via smartctl_exporter, read at most once a minute. Only the
 #   NVMe is listed: the USB backup drive's enclosure doesn't pass SMART
 #   through.
+# - process: CPU, memory, disk I/O, threads and open files per process
+#   name, via process-exporter. Grouped by the kernel's process name (comm,
+#   up to 15 characters), so a service with several processes of the same
+#   name (e.g. postgres) is one group. Kernel threads have no command line
+#   and are left out. It runs as its own user, which the kernel won't let
+#   read other users' /proc/<pid>/smaps_rollup (proportional memory: shared
+#   pages split between their users), io (disk reads and writes) or fd
+#   (open files). So it gets CAP_SYS_PTRACE for the first two (read access
+#   only, as with ps or top run by root) and CAP_DAC_READ_SEARCH because io
+#   and fd are readable by their owner only. Without these, those panels
+#   show only the exporter's own processes. Grafana's
+#   "process exporter" dashboard (grafana.nix) shows it. For a live view,
+#   run btop over SSH (common.nix).
 #
 # Power (the dashboard's "Power" row):
 # - CPU package energy from RAPL, via node_exporter's rapl collector
@@ -104,6 +117,15 @@ in
       devices = [ "/dev/nvme0n1" ];
     };
 
+    exporters.process = {
+      enable = true;
+      listenAddress = "127.0.0.1";
+      port = 9256;
+      settings.process_names = [
+        { name = "{{.Comm}}"; cmdline = [ ".+" ]; }
+      ];
+    };
+
     scrapeConfigs = [
       { job_name = "node"; static_configs = local node.port; }
       { job_name = "prometheus"; static_configs = local config.services.prometheus.port; }
@@ -113,6 +135,20 @@ in
       { job_name = "navidrome"; static_configs = local config.services.navidrome.settings.Port; }
       { job_name = "forgejo"; static_configs = local config.services.forgejo.settings.server.HTTP_PORT; }
       { job_name = "smartctl"; static_configs = local smartctl.port; }
+      # Every minute, not every 15 s: each scrape reads all of /proc, which
+      # cost about 2.7% of a thread at 15 s. The dashboard looks at trends
+      # over hours and days, so a minute is fine.
+      {
+        job_name = "process";
+        scrape_interval = "60s";
+        static_configs = local config.services.prometheus.exporters.process.port;
+      }
     ];
+  };
+
+  # Overrides the exporter framework's empty default; see the header.
+  systemd.services.prometheus-process-exporter.serviceConfig = {
+    CapabilityBoundingSet = [ "CAP_SYS_PTRACE" "CAP_DAC_READ_SEARCH" ];
+    AmbientCapabilities = [ "CAP_SYS_PTRACE" "CAP_DAC_READ_SEARCH" ];
   };
 }

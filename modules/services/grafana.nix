@@ -30,8 +30,37 @@ let
     sha256 = "18yfc6cji2yfbcc8xsbqdxxsxmg3qf5n9aadz40wkm1mqmfxr3g5";
   };
 
+  # Per-process metrics from process-exporter (prometheus.nix).
+  # https://grafana.com/grafana/dashboards/13882
+  # Its two treemap panels need a plugin that isn't packaged in nixpkgs, so
+  # they're dropped (Grafana moves the panels below up into the gap). Its
+  # datasource picker defaults to the author's Grafana Cloud source, so it's
+  # pointed at ours. Prometheus scrapes process-exporter only once a minute,
+  # but Grafana sizes $__rate_interval for the datasource's 15 s, so a
+  # rate() window could hold just one sample and the graphs would have
+  # gaps. A 2-minute minimum interval per panel keeps two or more samples in
+  # every window.
+  processExporter = pkgs.runCommand "process-exporter.json"
+    {
+      src = pkgs.fetchurl {
+        name = "process-exporter-13882.json";
+        url = "https://grafana.com/api/dashboards/13882/revisions/10/download";
+        hash = "sha256-W1vhd51DpCJzWVUNRHY/duWrInme5Opyw2d40Sfx4ZQ=";
+      };
+      nativeBuildInputs = [ pkgs.jq ];
+    } ''
+    jq '
+      .panels |= map(select(.type != "marcusolsson-treemap-panel") | .interval = "2m")
+      | .templating.list |= map(
+          if .type == "datasource"
+          then .current = { text: "Prometheus", value: "prometheus" }
+          else . end)
+    ' "$src" > "$out"
+  '';
+
   dashboards = pkgs.linkFarm "grafana-dashboards" {
     "node-exporter-full.json" = nodeExporterFull;
+    "process-exporter.json" = processExporter;
     "homelab.json" = ./grafana/homelab.json;
   };
 
