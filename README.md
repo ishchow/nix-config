@@ -50,20 +50,21 @@ just rekey    # re-encrypt after changing keys in .sops.yaml
 
 Flakes only see git-tracked files, so `git add` new files before building.
 
-# Copying music
+# Managing /srv
 
-Navidrome serves `/srv/music`. To copy music in from a Mac, run one of these on the Mac:
+`/srv` holds the libraries the services serve, and the server keeps the main copy of them. Manage them from the Mac in Finder over Samba:
 
-```sh
-rsync -avh --progress --exclude='.DS_Store' --chmod=D755,F644 ~/Library/CloudStorage/OneDrive-Personal/Music/ nixos@ceres:/srv/music/
-rsync -avh --progress --exclude='.DS_Store' --no-perms ~/Library/CloudStorage/OneDrive-Personal/Music/ nixos@ceres:/srv/music/ # in case the above doesn't work
-```
+1. In Finder, press **⌘K** (Go → Connect to Server) and enter `smb://192.168.1.97/srv`. On the home network, `ceres` also shows up in the sidebar under **Locations**. Away from home, connect to the same address over Tailscale.
+2. Log in as `nixos` with the Samba password from Bitwarden. Tick **Remember this password in my keychain**.
+3. Add, rename or delete files as usual.
 
-- Navidrome needs the files to be world-readable. Plain `-a` copies the Mac's permissions, and OneDrive folders are `700`, so Navidrome can't read anything and its scans find nothing. `--chmod` forces folders to `755` and files to `644`. If your rsync doesn't support `--chmod`, use the `--no-perms` version: files then get the server's default permissions, which are readable.
-- Keep the trailing `/` on the source. With it, the contents of `Music` go into `/srv/music`. Without it, you get `/srv/music/Music/`.
-- Add `-n` to do a dry run. Add `--delete` to also remove files on the server that you've deleted locally (dry-run that first).
-- To fix files that were already copied with the wrong permissions, run this on the server: `chmod -R u=rwX,go=rX /srv/music && find /srv/music -type f -exec chmod 644 {} +`
-- Then run a Quick Scan in Navidrome's web UI (the activity icon in the top-right).
+| Folder | Served by | Notes |
+|---|---|---|
+| `music` | Navidrome | Run a Quick Scan (the activity icon in the top-right) to pick up changes straight away |
+| `kavita/<library>` (e.g. `textbooks`) | Kavita | Scan the library from its menu if Kavita hasn't picked up changes |
+| `books` | Calibre-Web | Don't edit it here. It mirrors the Mac's calibre library (see below) |
+
+Files written over Samba get the right permissions automatically, so the services can read them.
 
 # Copying books
 
