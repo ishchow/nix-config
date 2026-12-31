@@ -2,7 +2,7 @@
 
 NixOS flake config for headless homelab servers. Hosts: `ceres`.
 
-Mainly inspired by this [nix config repo](https://git.notthebe.ee/notthebee/nix-config) and Wolfgang's YT channel in general.
+Mainly inspired by this [nix config repo](https://git.notthebe.ee/notthebee/nix-config) and Wolfgang's YT [channel](https://www.youtube.com/@WolfgangsChannel) in general.
 
 # Services
 
