@@ -1,10 +1,36 @@
-# nixos
+# Overview
 
 NixOS flake config for headless homelab servers. Hosts: `ceres`.
 
 Mainly inspired by this [nix config repo](https://git.notthebe.ee/notthebee/nix-config) and Wolfgang's YT channel in general.
 
-## Usage
+# Services
+
+## ceres
+
+| Service | URL | Description |
+|---|---|---|
+| [Caddy](https://caddyserver.com) | | HTTPS reverse proxy for `*.ishaat.party` |
+| [Calibre-Web](https://github.com/janeczku/calibre-web) | [books](https://books.ishaat.party) | Ebook library (web UI + OPDS) |
+| [CrossPoint Sync](https://github.com/crosspoint-reader/crosspoint-sync) | [crosspoint](https://crosspoint.ishaat.party) | E-reader progress sync (KOSync) |
+| [Forgejo](https://forgejo.org) | [git](https://git.ishaat.party) | Git repositories |
+| [FreshRSS](https://freshrss.org) | [rss](https://rss.ishaat.party) | RSS reader |
+| [Gatus](https://gatus.io) | [health](https://health.ishaat.party) | Status page and uptime checks |
+| [Grafana](https://grafana.com) | [grafana](https://grafana.ishaat.party) | Dashboards for metrics and logs |
+| [Homepage](https://gethomepage.dev) | [ishaat.party](https://ishaat.party) | Dashboard linking the services |
+| [Immich](https://immich.app) | [photos](https://photos.ishaat.party) | Photos and videos |
+| [Kavita](https://www.kavitareader.com) | [kavita](https://kavita.ishaat.party) | Reading library (PDFs, ebooks, comics) |
+| [Navidrome](https://www.navidrome.org) | [music](https://music.ishaat.party) | Music streaming |
+| [ntfy](https://ntfy.sh) | [ntfy](https://ntfy.ishaat.party) | Alert notifications |
+| [OpenCloud](https://opencloud.eu) | [cloud](https://cloud.ishaat.party) | File storage and sharing |
+| [Prometheus](https://prometheus.io) | | Metrics database |
+| [Readeck](https://readeck.org) | [later](https://later.ishaat.party) | Read-later articles |
+| [Restic](https://restic.net) | | Nightly backups to USB and Backblaze B2 |
+| [Speedtest Tracker](https://github.com/alexjustesen/speedtest-tracker) | [speed](https://speed.ishaat.party) | Internet speed history |
+| [Tailscale](https://tailscale.com) | | VPN for reaching services away from home |
+| [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/) | | Searchable systemd journal |
+
+# Usage
 
 Run from `/etc/nixos`. The host defaults to `hostname`; to pick one, use `just host=<name> <recipe>`.
 
@@ -22,7 +48,7 @@ just rekey    # re-encrypt after changing keys in .sops.yaml
 
 Flakes only see git-tracked files, so `git add` new files before building.
 
-## Copying music
+# Copying music
 
 Navidrome serves `/srv/music`. To copy music in from a Mac, run one of these on the Mac:
 
@@ -37,7 +63,7 @@ rsync -avh --progress --exclude='.DS_Store' --no-perms ~/Library/CloudStorage/On
 - To fix files that were already copied with the wrong permissions, run this on the server: `chmod -R u=rwX,go=rX /srv/music && find /srv/music -type f -exec chmod 644 {} +`
 - Then run a Quick Scan in Navidrome's web UI (the activity icon in the top-right).
 
-## Copying books
+# Copying books
 
 Calibre-Web serves `/srv/books`, a mirror of the calibre library on the Mac. Calibre on the Mac stays the main copy (and is where DeDRM runs), so add and edit books there, then push the whole library from the Mac:
 
@@ -55,7 +81,7 @@ OneDrive files on the Mac are `700` (owner only), and rsync carries that over, e
 - Keep the trailing `/` on the source, as with music.
 - Calibre-Web picks up the new library by itself. To force it, use **Admin → Reconnect to Calibre DB**, or `sudo systemctl restart calibre-web`. If it started while the files were unreadable, it needs that restart.
 
-## Layout
+# Layout
 
 - `flake.nix`: inputs and host list
 - `modules/common.nix`: shared by all hosts
@@ -65,7 +91,7 @@ OneDrive files on the Mac are `700` (owner only), and rsync carries that over, e
 
 See `AGENTS.md` for how to add hosts and services, and `BOOTSTRAP.md` for setting up a machine from scratch (keys, logins, outside accounts).
 
-## Backups
+# Backups
 
 Backups run nightly (see `modules/services/restic.nix`). To run one now, for both repositories (one after the other):
 

@@ -42,8 +42,9 @@ just switch   # activate and make it the boot default
 just boot     # make it the boot default; takes effect on reboot
 ```
 
+## Adding a host
+
 `BOOTSTRAP.md` is the user-facing version of these steps, including logins and outside accounts. Keep it in sync. It lists only what the user does by hand (see "Adding a service", step 4).
-`BOOTSTRAP.md` is the user-facing version of these steps, including logins and outside accounts. Keep it in sync.
 
 1. Boot the new machine from the NixOS installer. Run `nixos-generate-config --no-filesystems --show-hardware-config` and save the output as `hosts/<name>/hardware-configuration.nix`.
 2. Write `hosts/<name>/disko.nix` for its disk (use a `/dev/disk/by-id/...` path). Create `hosts/<name>/default.nix` with that machine's imports (including `./disko.nix`), boot loader, `hostName` and `stateVersion`.
@@ -61,7 +62,8 @@ just boot     # make it the boot default; takes effect on reboot
 2. Add `../../modules/services/<name>.nix` to `imports` in each `hosts/<host>/default.nix` that should run it.
 3. If it has a web UI or other HTTP endpoint, add an uptime check to `endpoints` in `modules/services/gatus.nix`. Use the service's health endpoint on localhost if it has one (e.g. `/ping`, `/health`). If it has no local port (e.g. php-fpm behind Caddy), check its public `https://<sub>.ishaat.party` URL instead. Match on `[STATUS] == 200`.
 4. Prefer setting things up from config: passwords and accounts from sops secrets, a oneshot service that creates an account, and so on. `BOOTSTRAP.md` documents only the steps the user must do by hand, such as generating a secret value (with the command to make it), copying data in (rsync), logging in on a device or setting up an outside account. If config handles something, leave it out of `BOOTSTRAP.md`, and don't describe what config does there. Explaining it belongs in the module's comments.
-5. Run `git add` on the new file, then `just check` and `just build`.
+5. Add a row to the host's table under "Services" in `README.md` (alphabetical; link the upstream site; the URL column links the public `https://<sub>.ishaat.party` address, or stays empty if there is none). Removing a service or moving it between hosts updates the table too.
+6. Run `git add` on the new file, then `just check` and `just build`.
 
 ## Adding a secret
 1. The user runs `just secrets` and adds `<name>: <value>`. Agents never see or handle plaintext secrets.
