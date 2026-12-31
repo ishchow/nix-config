@@ -26,6 +26,7 @@ Mainly inspired by this [nix config repo](https://git.notthebe.ee/notthebee/nix-
 | [Prometheus](https://prometheus.io) | Metrics database |
 | [Readeck](https://readeck.org) | Read-later articles |
 | [Restic](https://restic.net) | Nightly backups to USB HDD and Backblaze B2 |
+| [Samba](https://www.samba.org) | Finder access to `/srv` from the Mac (SMB) |
 | [Speedtest Tracker](https://github.com/alexjustesen/speedtest-tracker) | Internet speed history |
 | [Tailscale](https://tailscale.com) | VPN for reaching services away from home |
 | [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/) | Searchable systemd journal |
@@ -41,6 +42,7 @@ just check    # nix flake check
 just test     # activate now, no boot entry (sudo)
 just switch   # activate and set as boot default (sudo)
 just boot     # set as boot default, applies on reboot (sudo)
+just backup   # run the local and B2 backups now (sudo)
 just update   # upgrade nixpkgs in flake.lock
 just secrets  # edit encrypted secrets
 just rekey    # re-encrypt after changing keys in .sops.yaml

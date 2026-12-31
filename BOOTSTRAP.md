@@ -166,6 +166,10 @@ These are already set up. Only touch them if something changes (new IP, new doma
 5. Under Application Keys, make a key limited to that bucket with Read and Write access. Store its keyID as `b2_key_id` and its applicationKey as `b2_application_key` with `just secrets`.
 6. Run the first offsite backup: `sudo systemctl start restic-backups-b2`. Then `sudo restic-b2 snapshots` lists the snapshot.
 
+### Samba (Finder access to /srv)
+1. Store a password as `samba_password` (make one with `openssl rand -base64 24`) and keep a copy in Bitwarden. To change the password, change the secret.
+2. On the Mac, in Finder, choose Go → Connect to Server (⌘K), enter `smb://192.168.1.97/srv` and click +, to save it as a favorite. Log in as `nixos` with that password and tick "Remember this password in my keychain". Away from home, turn Tailscale on first.
+
 ### ntfy (alert notifications)
 1. `ntfy_password_hash` is the bcrypt hash of the phone's ntfy password, not the password itself. Choose a password and save it in Bitwarden, then run `nix shell nixpkgs#ntfy-sh -c ntfy user hash`, enter the password, and store the output (`$2a$...`) with `just secrets`. To change the password, store a new hash.
 2. On the phone (Android), install ntfy. Add the server `https://ntfy.ishaat.party`, log in as `ishaat`, and subscribe to the topic `alerts`. Alerts arrive while the phone can reach the server, so keep Tailscale on away from home. Ones you missed arrive when it reconnects.

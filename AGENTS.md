@@ -40,6 +40,7 @@ To apply a build, the user runs these with sudo. Agents don't:
 just test     # activate without adding a boot entry
 just switch   # activate and make it the boot default
 just boot     # make it the boot default; takes effect on reboot
+just backup   # start the restic-backups-local and restic-backups-b2 units now
 ```
 
 ## Adding a host

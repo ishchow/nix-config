@@ -27,6 +27,7 @@
       ../../modules/services/prometheus.nix
       ../../modules/services/readeck.nix
       ../../modules/services/restic.nix
+      ../../modules/services/samba.nix
       ../../modules/services/speedtest-tracker.nix
       ../../modules/services/tailscale.nix
       ../../modules/services/victorialogs.nix

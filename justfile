@@ -31,6 +31,10 @@ switch:
 boot:
   sudo nixos-rebuild boot --flake .#{{host}}
 
+# Run the local and B2 restic backups now (on this machine)
+backup:
+  sudo systemctl start restic-backups-local restic-backups-b2
+
 # Upgrade nixpkgs in flake.lock (rebuild afterwards)
 update:
   nix flake update
