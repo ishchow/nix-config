@@ -69,6 +69,13 @@
             };
           }
           {
+            OpenCloud = {
+              icon = "opencloud.png";
+              href = "https://cloud.ishaat.party";
+              description = "Files";
+            };
+          }
+          {
             Readeck = {
               icon = "readeck.png";
               href = "https://later.ishaat.party";

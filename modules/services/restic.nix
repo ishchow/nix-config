@@ -17,7 +17,8 @@
 # (a key limited to the bucket). The bucket keeps only the latest version of
 # each file, so data restic prunes is really deleted.
 #
-# What's backed up: /var/lib (service state), /srv (books, music, Kavita libraries) and /home.
+# What's backed up: /var/lib (service state), /srv (books, music, Kavita libraries), /home
+# and /etc/opencloud (secrets OpenCloud generated, needed with its state).
 # Prometheus and VictoriaLogs data is left out: it's large, short-lived and
 # rebuilds itself. Services that keep SQLite databases are stopped during
 # each backup, so the copies are consistent. A nightly incremental run takes
@@ -80,6 +81,8 @@ let
     "grafana.service"
     "kavita.service"
     "navidrome.service"
+    # OpenCloud keeps bolt and NATS stores, and search indexes.
+    "opencloud.service"
     "phpfpm-freshrss.service"
     "readeck.service"
     # Speedtest Tracker's scheduler (timer) and queue worker also write its
@@ -93,7 +96,7 @@ let
   common = {
     passwordFile = config.sops.secrets.restic_password.path;
     initialize = true;
-    paths = [ "/var/lib" "/srv" "/home" ];
+    paths = [ "/var/lib" "/srv" "/home" "/etc/opencloud" ];
     exclude = [
       "/var/lib/prometheus2"
       "/var/lib/victorialogs"
