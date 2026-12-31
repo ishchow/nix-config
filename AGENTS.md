@@ -62,7 +62,7 @@ just boot     # make it the boot default; takes effect on reboot
 2. Add `../../modules/services/<name>.nix` to `imports` in each `hosts/<host>/default.nix` that should run it.
 3. If it has a web UI or other HTTP endpoint, add an uptime check to `endpoints` in `modules/services/gatus.nix`. Use the service's health endpoint on localhost if it has one (e.g. `/ping`, `/health`). If it has no local port (e.g. php-fpm behind Caddy), check its public `https://<sub>.ishaat.party` URL instead. Match on `[STATUS] == 200`.
 4. Prefer setting things up from config: passwords and accounts from sops secrets, a oneshot service that creates an account, and so on. `BOOTSTRAP.md` documents only the steps the user must do by hand, such as generating a secret value (with the command to make it), copying data in (rsync), logging in on a device or setting up an outside account. If config handles something, leave it out of `BOOTSTRAP.md`, and don't describe what config does there. Explaining it belongs in the module's comments.
-5. Add a row to the host's table under "Services" in `README.md` (alphabetical; link the upstream site; the URL column links the public `https://<sub>.ishaat.party` address, or stays empty if there is none). Removing a service or moving it between hosts updates the table too.
+5. Add a row to the host's table under "Services" in `README.md`: the service name linked to its upstream site, and a short description. Keep rows alphabetical. Removing a service or moving it between hosts updates the table too.
 6. Run `git add` on the new file, then `just check` and `just build`.
 
 ## Adding a secret

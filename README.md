@@ -8,27 +8,27 @@ Mainly inspired by this [nix config repo](https://git.notthebe.ee/notthebee/nix-
 
 ## ceres
 
-| Service | URL | Description |
-|---|---|---|
-| [Caddy](https://caddyserver.com) | | HTTPS reverse proxy for `*.ishaat.party` |
-| [Calibre-Web](https://github.com/janeczku/calibre-web) | [books](https://books.ishaat.party) | Ebook library (web UI + OPDS) |
-| [CrossPoint Sync](https://github.com/crosspoint-reader/crosspoint-sync) | [crosspoint](https://crosspoint.ishaat.party) | E-reader progress sync (KOSync) |
-| [Forgejo](https://forgejo.org) | [git](https://git.ishaat.party) | Git repositories |
-| [FreshRSS](https://freshrss.org) | [rss](https://rss.ishaat.party) | RSS reader |
-| [Gatus](https://gatus.io) | [health](https://health.ishaat.party) | Status page and uptime checks |
-| [Grafana](https://grafana.com) | [grafana](https://grafana.ishaat.party) | Dashboards for metrics and logs |
-| [Homepage](https://gethomepage.dev) | [ishaat.party](https://ishaat.party) | Dashboard linking the services |
-| [Immich](https://immich.app) | [photos](https://photos.ishaat.party) | Photos and videos |
-| [Kavita](https://www.kavitareader.com) | [kavita](https://kavita.ishaat.party) | Reading library (PDFs, ebooks, comics) |
-| [Navidrome](https://www.navidrome.org) | [music](https://music.ishaat.party) | Music streaming |
-| [ntfy](https://ntfy.sh) | [ntfy](https://ntfy.ishaat.party) | Alert notifications |
-| [OpenCloud](https://opencloud.eu) | [cloud](https://cloud.ishaat.party) | File storage and sharing |
-| [Prometheus](https://prometheus.io) | | Metrics database |
-| [Readeck](https://readeck.org) | [later](https://later.ishaat.party) | Read-later articles |
-| [Restic](https://restic.net) | | Nightly backups to USB and Backblaze B2 |
-| [Speedtest Tracker](https://github.com/alexjustesen/speedtest-tracker) | [speed](https://speed.ishaat.party) | Internet speed history |
-| [Tailscale](https://tailscale.com) | | VPN for reaching services away from home |
-| [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/) | | Searchable systemd journal |
+| Service | Description |
+|---|---|
+| [Caddy](https://caddyserver.com) | HTTPS reverse proxy for the services |
+| [Calibre-Web](https://github.com/janeczku/calibre-web) | Ebook library (web UI + OPDS) |
+| [CrossPoint Sync](https://github.com/crosspoint-reader/crosspoint-sync) | E-reader progress sync (KOSync) |
+| [Forgejo](https://forgejo.org) | Git forge |
+| [FreshRSS](https://freshrss.org) | RSS reader |
+| [Gatus](https://gatus.io) | Status page and uptime checks |
+| [Grafana](https://grafana.com) | Dashboards for metrics and logs |
+| [Homepage](https://gethomepage.dev) | Dashboard linking the services |
+| [Immich](https://immich.app) | Photos and videos |
+| [Kavita](https://www.kavitareader.com) | Reading library (PDFs, ebooks, comics) |
+| [Navidrome](https://www.navidrome.org) | Music streaming |
+| [ntfy](https://ntfy.sh) | Push notifications (for phone alerts) |
+| [OpenCloud](https://opencloud.eu) | File storage and sharing |
+| [Prometheus](https://prometheus.io) | Metrics database |
+| [Readeck](https://readeck.org) | Read-later articles |
+| [Restic](https://restic.net) | Nightly backups to USB HDD and Backblaze B2 |
+| [Speedtest Tracker](https://github.com/alexjustesen/speedtest-tracker) | Internet speed history |
+| [Tailscale](https://tailscale.com) | VPN for reaching services away from home |
+| [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/) | Searchable systemd journal |
 
 # Usage
 
