@@ -53,7 +53,9 @@
 # backed-up path, minus the excludes, as backup_source_disk_bytes{path=...}.
 # The dashboard graphs it against each repository's backed-up size, over
 # its time range (up to Prometheus's 30 days); a widening gap means files
-# are being missed.
+# are being missed. It also writes each path's top-level entries (e.g.
+# /srv/music, /var/lib/immich) as backup_source_entry_disk_bytes, so the
+# dashboard can show what's growing.
 { config, lib, pkgs, ... }:
 
 let
@@ -186,16 +188,43 @@ let
   # dashboard can compare it with what the backups report. Counts regular
   # files' sizes, as restic's total_bytes_processed does (directories and
   # symlinks add nothing), so a complete backup should match it closely.
+  #
+  # The same pass also splits each path by its top-level entries (e.g.
+  # /srv/music, /var/lib/immich) as backup_source_entry_disk_bytes{parent,
+  # path}, so the dashboard can show which one a jump came from. DynamicUser
+  # services keep their state in /var/lib/private/<name> (/var/lib/<name> is
+  # just a symlink, which find doesn't follow), so those count as
+  # /var/lib/<name>. Quotes and backslashes in names are escaped, since one
+  # malformed line makes node_exporter drop the whole file.
+  sizeByEntry = pkgs.writeText "backup-source-size.awk" ''
+    BEGIN { RS = "\0" }
+    {
+      tab = index($0, "\t")
+      size = substr($0, 1, tab - 1) + 0
+      n = split(substr($0, tab + length(root) + 2), part, "/")
+      entry = part[1]
+      if (root == "/var/lib" && entry == "private" && n > 2) entry = part[2]
+      total += size
+      bytes[entry] += size
+    }
+    END {
+      printf "backup_source_disk_bytes{path=\"%s\"} %d\n", root, total
+      for (e in bytes) {
+        path = root "/" e
+        gsub(/["\\]/, "\\\\&", path)
+        printf "backup_source_entry_disk_bytes{parent=\"%s\",path=\"%s\"} %d\n", root, path, bytes[e]
+      }
+    }
+  '';
   writeSourceSize = pkgs.writeShellScript "backup-source-size" ''
     set -euo pipefail
     out=${textfileDir}/backup-source.prom
     : > "$out.tmp"
     for path in ${lib.escapeShellArgs common.paths}; do
-      bytes=$(${pkgs.findutils}/bin/find "$path" \
+      ${pkgs.findutils}/bin/find "$path" \
         \( ${lib.concatMapStringsSep " -o " (e: "-path ${lib.escapeShellArg e}") common.exclude} \) -prune \
-        -o -type f -printf '%s\n' \
-        | ${lib.getExe pkgs.gawk} '{ s += $1 } END { printf "%d", s }')
-      echo "backup_source_disk_bytes{path=\"$path\"} $bytes" >> "$out.tmp"
+        -o -type f -printf '%s\t%p\0' \
+        | ${lib.getExe pkgs.gawk} -v root="$path" -f ${sizeByEntry} >> "$out.tmp"
     done
     mv "$out.tmp" "$out"
   '';
