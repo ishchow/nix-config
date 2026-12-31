@@ -2,13 +2,14 @@
 # https://github.com/janeczku/calibre-web
 # Port 8083 stays closed; reach it via https://books.ishaat.party (caddy.nix).
 #
-# The library is a read-only mirror. Calibre on the Mac (in OneDrive) is the
-# source of truth and does the DRM removal; the Mac pushes the whole library
-# to /srv/books with rsync (see README.md). Anything changed here, such as
-# metadata edits, is overwritten by the next rsync, so uploads are off.
+# /srv/books is the library itself, not a copy of one elsewhere. Calibre-Web
+# owns it and is the only thing that writes to it: books are uploaded,
+# edited and converted in its web UI. Calibre on the Mac only removes DRM
+# before a book is uploaded (see README.md). Desktop calibre must not open
+# this library over Samba; its SQLite database isn't safe on a network share.
 #
-# Until the first rsync puts /srv/books/metadata.db in place, the service
-# fails to start. That's expected.
+# Calibre-Web can't create a library, so the service fails to start until
+# /srv/books/metadata.db exists (on a reinstall, restore it from backup).
 #
 # The `admin` password comes from the sops secret `calibre_web_admin_password`
 # and is reset to it on every start. It must pass Calibre-Web's default
@@ -36,23 +37,27 @@ in
     };
     options = {
       calibreLibrary = library;
-      enableBookUploading = false;
-      # Off: both write into the library, which Calibre-Web can't do here.
-      # Conversion saves the new format next to the book, and with calibre's
-      # tools configured, every download first embeds metadata through
-      # calibredb, which opens the library read-write and fails.
-      enableBookConversion = false;
+      enableBookUploading = true;
+      # Points Calibre-Web at calibre's tools: ebook-convert for converting
+      # formats (e.g. AZW3 to EPUB for the X4), and calibredb, which writes
+      # the current metadata into each book as it's downloaded.
+      enableBookConversion = true;
+      # Kepub is for Kobo readers only.
       enableKepubify = false;
     };
   };
 
+  # Calibre's tools write their settings to a config folder, by default in
+  # the home directory, which the service doesn't have. Keep it with the
+  # rest of Calibre-Web's state.
+  systemd.services.calibre-web.environment.CALIBRE_CONFIG_DIRECTORY = "${appDir}/calibre";
+
   # Runs after the module's own pre-start, which creates app.db.
   systemd.services.calibre-web.serviceConfig.ExecStartPre = lib.mkAfter [
     (pkgs.writeShellScript "calibre-web-settings" ''
-      # Serve files as they are. The module only writes the tool paths when
-      # conversion is on and never clears them, so clear them here.
-      ${pkgs.sqlite}/bin/sqlite3 ${appDir}/app.db "update settings set
-        config_embed_metadata = 0, config_converterpath = ''', config_binariesdir = ''', config_kepubifypath = '''"
+      # Embed the current metadata into books on download. The module never
+      # sets this, so set it here.
+      ${pkgs.sqlite}/bin/sqlite3 ${appDir}/app.db "update settings set config_embed_metadata = 1"
 
       # -s sets the password and exits. It only takes the password as an
       # argument, so it's briefly visible in the process list while this
@@ -62,11 +67,17 @@ in
     '')
   ];
 
-  # Owned by the nixos user so rsync over SSH works without root. Calibre-Web
-  # only reads it, which world-readable permissions allow.
-  systemd.tmpfiles.settings.calibreWebDirs.${library}.d = {
-    mode = "0755";
-    user = "nixos";
-    group = "users";
+  # Owned by Calibre-Web, which writes to it. `Z` also hands over anything
+  # inside that's owned by someone else (e.g. files from the old rsync
+  # setup) on every activation. Files stay world-readable, so it's still
+  # browsable over Samba, but read-only there.
+  systemd.tmpfiles.settings.calibreWebDirs.${library} = {
+    d = {
+      mode = "0755";
+      inherit (cfg) user group;
+    };
+    Z = {
+      inherit (cfg) user group;
+    };
   };
 }

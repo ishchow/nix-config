@@ -117,7 +117,7 @@ These are already set up. Only touch them if something changes (new IP, new doma
    - **Disable key expiry.**
 
 ### Calibre-Web (books)
-1. Calibre-Web also won't start until the library is there. From the Mac, run the rsync under "Copying books" in `README.md`, then `sudo systemctl restart calibre-web`.
+1. Calibre-Web also won't start until the library is there. Restore `/srv/books` from the backup (see "Backups" in `README.md`), then `sudo systemctl restart calibre-web`.
 
 ### CrossPoint Sync (e-reader)
 1. `crosspoint_token_enc_key` encrypts the logins you save for connectors (Hardcover, Readwise, ...). Make it with `openssl rand -hex 32` and keep a copy in Bitwarden. A new key makes saved connector logins unreadable, so they'd need linking again.

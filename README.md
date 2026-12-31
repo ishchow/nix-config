@@ -62,27 +62,20 @@ Flakes only see git-tracked files, so `git add` new files before building.
 |---|---|---|
 | `music` | Navidrome | Run a Quick Scan (the activity icon in the top-right) to pick up changes straight away |
 | `kavita/<library>` (e.g. `textbooks`) | Kavita | Scan the library from its menu if Kavita hasn't picked up changes |
-| `books` | Calibre-Web | Don't edit it here. It mirrors the Mac's calibre library (see below) |
+| `books` | Calibre-Web | Read-only here. It's the calibre library itself, owned by Calibre-Web; manage it in the web UI (see below) |
 
 Files written over Samba get the right permissions automatically, so the services can read them.
 
-# Copying books
+# Adding books
 
-Calibre-Web serves `/srv/books`, a mirror of the calibre library on the Mac. Calibre on the Mac stays the main copy (and is where DeDRM runs), so add and edit books there, then push the whole library from the Mac:
+The calibre library lives on the server at `/srv/books`, and Calibre-Web is the only thing that changes it. Don't open it in desktop calibre over Samba, since calibre's database isn't safe on a network share.
 
-```sh
-rsync -avh --progress --delete --exclude='.DS_Store' ~/Library/CloudStorage/OneDrive-Personal/Books/ nixos@ceres:/srv/books/ \
-  && ssh nixos@ceres 'find /srv/books -type d -exec chmod 755 {} + && find /srv/books -type f -exec chmod 644 {} +'
-```
+1. On the Mac, add the book to calibre, so DeDRM removes the DRM. Calibre there only needs a small local library for this, outside OneDrive.
+2. Get the DRM-free file with **Save to disk**, or right-click the book and choose **Open containing folder**.
+3. Upload it at https://books.ishaat.party (**Upload** in the top bar), logged in as `admin`.
+4. Fix metadata on the book's page under **Edit metadata**, and convert formats (e.g. AZW3 to EPUB) under **Convert**. Downloads carry the current metadata.
 
-OneDrive files on the Mac are `700` (owner only), and rsync carries that over, even with `--no-perms`. Calibre-Web runs as its own user, so it can't read them. The `ssh ... chmod` step makes everything world-readable. macOS's built-in rsync (openrsync) doesn't support `--chmod`. With GNU rsync (`brew install rsync`), you can add `--chmod=D755,F644` to the rsync and drop the ssh step.
-
-- Quit calibre first, so `metadata.db` isn't copied halfway through a write.
-- In Finder, set the OneDrive `Books` folder to **Always Keep on This Device**. Otherwise rsync has to download online-only files as it goes, which is slow and can fail.
-- `--delete` makes the server an exact copy, removing books you've deleted on the Mac. Add `-n` to dry-run first.
-- Anything changed in Calibre-Web (metadata edits and the like) is overwritten by the next rsync. Uploads are turned off for that reason.
-- Keep the trailing `/` on the source, as with music.
-- Calibre-Web picks up the new library by itself. To force it, use **Admin → Reconnect to Calibre DB**, or `sudo systemctl restart calibre-web`. If it started while the files were unreadable, it needs that restart.
+You can then remove the book from calibre on the Mac.
 
 # Layout
 
