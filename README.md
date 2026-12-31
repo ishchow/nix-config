@@ -28,6 +28,7 @@ Mainly inspired by this [nix config repo](https://git.notthebe.ee/notthebee/nix-
 | [Restic](https://restic.net) | Nightly backups to USB HDD and Backblaze B2 |
 | [Samba](https://www.samba.org) | Finder access to `/srv` from the Mac (SMB) |
 | [Speedtest Tracker](https://github.com/alexjustesen/speedtest-tracker) | Internet speed history |
+| [Suwayomi](https://github.com/Suwayomi/Suwayomi-Server) | Manga library and reader server (Mihon extensions) |
 | [Tailscale](https://tailscale.com) | VPN for reaching services away from home |
 | [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/) | Searchable systemd journal |
 
@@ -62,6 +63,7 @@ Flakes only see git-tracked files, so `git add` new files before building.
 |---|---|---|
 | `music` | Navidrome | Run a Quick Scan (the activity icon in the top-right) to pick up changes straight away |
 | `kavita/<library>` (e.g. `textbooks`) | Kavita | Scan the library from its menu if Kavita hasn't picked up changes |
+| `manga` | Suwayomi | Its Local source: a folder per series with `.cbz`/`.zip` volumes and an optional `cover.jpg`. Refresh the series' chapter list after adding volumes |
 | `books` | Calibre-Web | Read-only here. It's the calibre library itself, owned by Calibre-Web; manage it in the web UI (see below) |
 
 Files written over Samba get the right permissions automatically, so the services can read them.

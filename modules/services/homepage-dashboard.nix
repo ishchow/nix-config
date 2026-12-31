@@ -69,6 +69,13 @@
             };
           }
           {
+            Suwayomi = {
+              icon = "suwayomi.png";
+              href = "https://manga.ishaat.party";
+              description = "Manga library";
+            };
+          }
+          {
             OpenCloud = {
               icon = "opencloud.png";
               href = "https://cloud.ishaat.party";

@@ -92,6 +92,12 @@
         reverse_proxy 127.0.0.1:5000
       }
 
+      # Suwayomi (suwayomi-server.nix)
+      @manga host manga.ishaat.party
+      handle @manga {
+        reverse_proxy 127.0.0.1:4567
+      }
+
       # OpenCloud (opencloud.nix)
       @cloud host cloud.ishaat.party
       handle @cloud {

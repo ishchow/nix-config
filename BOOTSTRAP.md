@@ -135,6 +135,10 @@ These are already set up. Only touch them if something changes (new IP, new doma
 1. `kavita_token_key` signs logins. Make it with `head -c 64 /dev/urandom | base64 --wrap=0`. A new key signs everyone out.
 2. Store a password as `kavita_admin_password` (at least 6 characters) and keep a copy in Bitwarden, then log in at https://kavita.ishaat.party as `admin`. Kavita only reads that secret on first setup, so to change the password later, do it in Kavita.
 
+### Suwayomi (manga)
+1. Store a password as `suwayomi_admin_password` (make one with `openssl rand -base64 24`) and keep a copy in Bitwarden. To change the password, change the secret.
+2. On each device, install Tsumiru from https://tsumiru.app. Under Settings → Connection, set the server to `https://manga.ishaat.party`, choose Simple Login and log in as `admin`. For offline reading, set keep rules (e.g. "Keep all unread") for the series you want on the device.
+
 ### OpenCloud (files)
 1. Store a password as `opencloud_admin_password` (make one with `openssl rand -base64 24`) and keep a copy in Bitwarden, then log in at https://cloud.ishaat.party as `admin`. OpenCloud only reads that secret on first start, so to change the password later, do it in the web UI.
 

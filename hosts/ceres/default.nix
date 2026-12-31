@@ -29,6 +29,7 @@
       ../../modules/services/restic.nix
       ../../modules/services/samba.nix
       ../../modules/services/speedtest-tracker.nix
+      ../../modules/services/suwayomi-server.nix
       ../../modules/services/tailscale.nix
       ../../modules/services/victorialogs.nix
     ];
