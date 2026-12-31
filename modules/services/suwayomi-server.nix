@@ -15,11 +15,12 @@
 # details.json. After adding files, refresh the series' chapter list.
 #
 # Login: `admin`, with the password from the sops secret
-# `suwayomi_admin_password`, set on every start. The module writes
+# `suwayomi_admin_password`, set on every start (a password changed in the
+# UI is undone on the next restart). The module writes
 # server.conf with envsubst at start, so `$SUWAYOMI_AUTH_PASSWORD` below is
 # filled in from the env file then, and only the placeholder is in the store.
 # (This relies on that detail of the nixpkgs module.)
-{ config, ... }:
+{ config, pkgs, ... }:
 
 let
   localSource = "/srv/manga";
@@ -34,24 +35,45 @@ in
 
   services.suwayomi-server = {
     enable = true;
+    # nixpkgs has 2.1.1867, which only reads the old `index.min.json` repo
+    # format. Extension repos (keiyoushi) now publish only the newer
+    # index.pb/index.json format, which needs 2.4. Drop this override once
+    # nixpkgs has 2.4 or later.
+    package = pkgs.suwayomi-server.overrideAttrs (finalAttrs: _: {
+      version = "2.4.2373";
+      src = pkgs.fetchurl {
+        url = "https://github.com/Suwayomi/Suwayomi-Server/releases/download/v${finalAttrs.version}/Suwayomi-Server-v${finalAttrs.version}.jar";
+        hash = "sha256-3QXVI8x4W3rPkMn+rAvITFPV+zr1qyozZTZG4gduUhc=";
+      };
+    });
     settings.server = {
       ip = "127.0.0.1";
       port = 4567;
       localSourcePath = localSource;
       downloadAsCbz = true;
-      extensionRepos = [
-        "https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json"
+      # Called `extensionRepos` before 2.4 (the nixpkgs module's option).
+      extensionStores = [
+        "https://github.com/keiyoushi/extensions/raw/repo/index.pb"
       ];
-      # A login form in the web UI, and a session cookie for clients. This
-      # version has no multi-user `ui_login` yet.
-      authMode = "simple_login";
+      # The WebView is a prebuilt Chromium (KCEF) it downloads at runtime,
+      # which can't load on NixOS (no FHS libraries) and errors in a loop.
+      # It's only needed by sources behind Cloudflare challenges; if one of
+      # those is wanted, FlareSolverr (`flareSolverrEnabled`) is the way.
+      kcefEnabled = false;
+      # The web UI's own sign-in (JWT), which Tsumiru recommends.
+      authMode = "UI_LOGIN";
       authUsername = "admin";
       authPassword = "$SUWAYOMI_AUTH_PASSWORD";
     };
   };
 
-  systemd.services.suwayomi-server.serviceConfig.EnvironmentFile =
-    config.sops.templates."suwayomi.env".path;
+  systemd.services.suwayomi-server.serviceConfig = {
+    EnvironmentFile = config.sops.templates."suwayomi.env".path;
+    # It keeps working files (extension downloads, the served web UI) in
+    # /tmp/Tachidesk. A private /tmp keeps that folder its own, so one left
+    # by another user can't block it.
+    PrivateTmp = true;
+  };
 
   # Owned by the nixos user so files can be added over Samba or SSH;
   # Suwayomi only reads them, which world-readable permissions allow.

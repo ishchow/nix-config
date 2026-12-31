@@ -137,7 +137,7 @@ These are already set up. Only touch them if something changes (new IP, new doma
 
 ### Suwayomi (manga)
 1. Store a password as `suwayomi_admin_password` (make one with `openssl rand -base64 24`) and keep a copy in Bitwarden. To change the password, change the secret.
-2. On each device, install Tsumiru from https://tsumiru.app. Under Settings → Connection, set the server to `https://manga.ishaat.party`, choose Simple Login and log in as `admin`. For offline reading, set keep rules (e.g. "Keep all unread") for the series you want on the device.
+2. On each device, install Tsumiru from https://tsumiru.app. Under Settings → Connection, set the server to `https://manga.ishaat.party`, choose UI Login and log in as `admin`. For offline reading, set keep rules (e.g. "Keep all unread") for the series you want on the device.
 
 ### OpenCloud (files)
 1. Store a password as `opencloud_admin_password` (make one with `openssl rand -base64 24`) and keep a copy in Bitwarden, then log in at https://cloud.ishaat.party as `admin`. OpenCloud only reads that secret on first start, so to change the password later, do it in the web UI.

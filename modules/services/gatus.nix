@@ -69,8 +69,8 @@ in
         }
         {
           name = "suwayomi";
-          # No health endpoint; the login page loads without a session.
-          url = "http://127.0.0.1:4567/login.html";
+          # No health endpoint; the web UI loads without a session.
+          url = "http://127.0.0.1:4567/";
           interval = "5m";
           conditions = [ "[STATUS] == 200" ];
         }
