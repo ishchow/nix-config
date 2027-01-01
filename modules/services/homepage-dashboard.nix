@@ -97,6 +97,13 @@
             };
           }
           {
+            NutriTrace = {
+              icon = "mdi-heart-pulse";
+              href = "https://fitness.ishaat.party";
+              description = "Fitness and nutrition";
+            };
+          }
+          {
             Forgejo = {
               icon = "forgejo.png";
               href = "https://git.ishaat.party";

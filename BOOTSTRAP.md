@@ -147,6 +147,11 @@ These are already set up. Only touch them if something changes (new IP, new doma
 2. Store a password as `readeck_password`, then log in at https://later.ishaat.party as `ishaat`. To change the password, change the secret; a change made in the web UI is undone on the next restart.
 3. Optional: under Settings → API tokens, make a token for the browser extension or the Android app.
 
+### NutriTrace (fitness)
+1. Store a password as `nutritrace_password` (make one with `openssl rand -base64 24`) and keep a copy in Bitwarden, then log in at https://fitness.ishaat.party as `ishaat`. NutriTrace only reads that secret on first setup, so to change the password later, do it in the web UI.
+2. On the phone, install the Fitbit app (needs sandboxed Google Play) and set up the Charge 6 in it. In the Fitbit app's settings, turn on Health Connect sync and automatic time zone.
+3. Install the NutriTrace APK from https://github.com/TraceApps/nutritrace/releases. Connect it to `https://fitness.ishaat.party`, log in as `ishaat` and grant the Health Connect read permissions it asks for.
+
 ### Forgejo (git)
 1. Store a password as `forgejo_admin_password`, then log in at https://git.ishaat.party as `ishaat`. To change the password, change the secret; a change made in the web UI is undone on the next restart.
 2. Under Settings → SSH/GPG Keys, add your laptop's public key. Then clone with `git clone forgejo@git.ishaat.party:ishaat/<repo>.git`.

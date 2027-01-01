@@ -22,6 +22,7 @@ Mainly inspired by this [nix config repo](https://git.notthebe.ee/notthebee/nix-
 | [Kavita](https://www.kavitareader.com) | Reading library (PDFs, ebooks, comics) |
 | [Navidrome](https://www.navidrome.org) | Music streaming |
 | [ntfy](https://ntfy.sh) | Push notifications (for phone alerts) |
+| [NutriTrace](https://traceapps.github.io/docs/) | Fitness and nutrition tracking (Fitbit data via Health Connect) |
 | [OpenCloud](https://opencloud.eu) | File storage and sharing |
 | [Prometheus](https://prometheus.io) | Metrics database |
 | [Readeck](https://readeck.org) | Read-later articles |

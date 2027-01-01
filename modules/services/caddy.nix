@@ -73,6 +73,14 @@
         reverse_proxy 127.0.0.1:8000
       }
 
+      # NutriTrace (nutritrace.nix). The account comes from config, so block
+      # sign-up from outside.
+      @fitness host fitness.ishaat.party
+      handle @fitness {
+        respond /api/auth/register 403
+        reverse_proxy 127.0.0.1:3010
+      }
+
       # Forgejo (forgejo.nix). Metrics are for Prometheus on this host only.
       @git host git.ishaat.party
       handle @git {

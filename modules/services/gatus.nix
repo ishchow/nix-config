@@ -55,6 +55,12 @@ in
           conditions = [ "[STATUS] == 200" ];
         }
         {
+          name = "nutritrace";
+          url = "http://127.0.0.1:3010/api/health";
+          interval = "5m";
+          conditions = [ "[STATUS] == 200" ];
+        }
+        {
           name = "calibre-web";
           # No health endpoint; the login page loads without a session.
           url = "http://127.0.0.1:8083/login";

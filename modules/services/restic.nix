@@ -92,6 +92,8 @@ let
     # OpenCloud keeps bolt and NATS stores, and search indexes.
     "opencloud.service"
     "phpfpm-freshrss.service"
+    # NutriTrace's container (SQLite).
+    "podman-nutritrace.service"
     "postgresql.service"
     "readeck.service"
     # Speedtest Tracker's scheduler (timer) and queue worker also write its

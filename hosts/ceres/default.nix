@@ -23,6 +23,7 @@
       ../../modules/services/kavita.nix
       ../../modules/services/navidrome.nix
       ../../modules/services/ntfy.nix
+      ../../modules/services/nutritrace.nix
       ../../modules/services/opencloud.nix
       ../../modules/services/prometheus.nix
       ../../modules/services/readeck.nix
