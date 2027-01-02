@@ -44,6 +44,8 @@
 #   cpuidle_state_entries_total{cpu, state}.
 # - Frequency (cpufreq collector) and the k10temp temperature (hwmon) are
 #   node_exporter defaults.
+# - Wall power: shelly-plug.nix writes wall.prom into the textfile
+#   directory from the Shelly plug the server is plugged into.
 { config, pkgs, ... }:
 
 let

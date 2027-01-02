@@ -183,6 +183,16 @@ These are already set up. Only touch them if something changes (new IP, new doma
 1. `ntfy_password_hash` is the bcrypt hash of the phone's ntfy password, not the password itself. Choose a password and save it in Bitwarden, then run `nix shell nixpkgs#ntfy-sh -c ntfy user hash`, enter the password, and store the output (`$2a$...`) with `just secrets`. To change the password, store a new hash.
 2. On the phone (Android), install ntfy. Add the server `https://ntfy.ishaat.party`, log in as `ishaat`, and subscribe to the topic `alerts`. Alerts arrive while the phone can reach the server, so keep Tailscale on away from home. Ones you missed arrive when it reconnects.
 
+### Shelly plug (wall power)
+1. Set up the Shelly Plug US Gen4 in the Shelly app over Bluetooth and join it to Wi-Fi. Plug the server into it.
+2. On the router, reserve `192.168.1.3` for it. If it gets a different IP, update `plugIp` in `modules/services/shelly-plug.nix` and the `shelly-plug` check in `modules/services/gatus.nix`.
+3. In the plug's web UI at http://192.168.1.3:
+   - Update the firmware.
+   - Turn off Cloud, Bluetooth and Matter.
+   - Set the power-on default to **On**, so the server comes back after a power cut.
+   - Turn on authentication with a password made by `openssl rand -base64 24`. Keep a copy in Bitwarden.
+4. Store the same password as `shelly_password` with `just secrets`.
+
 ## 5. Check it works
 
 - https://health.ishaat.party: every check should be green.

@@ -29,6 +29,7 @@
       ../../modules/services/readeck.nix
       ../../modules/services/restic.nix
       ../../modules/services/samba.nix
+      ../../modules/services/shelly-plug.nix
       ../../modules/services/speedtest-tracker.nix
       ../../modules/services/suwayomi-server.nix
       ../../modules/services/tailscale.nix

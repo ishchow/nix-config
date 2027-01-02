@@ -130,6 +130,14 @@ in
           conditions = [ "[STATUS] == 200" ];
         }
         {
+          name = "shelly-plug";
+          # The wall-power plug (shelly-plug.nix). /shelly needs no auth.
+          # Fails on a Wi-Fi drop or if the plug's IP changes.
+          url = "http://192.168.1.3/shelly";
+          interval = "5m";
+          conditions = [ "[STATUS] == 200" ];
+        }
+        {
           name = "ntfy";
           url = "http://127.0.0.1:2586/v1/health";
           interval = "5m";

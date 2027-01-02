@@ -28,6 +28,7 @@ Mainly inspired by this [nix config repo](https://git.notthebe.ee/notthebee/nix-
 | [Readeck](https://readeck.org) | Read-later articles |
 | [Restic](https://restic.net) | Nightly backups to USB HDD and Backblaze B2 |
 | [Samba](https://www.samba.org) | Finder access to `/srv` from the Mac (SMB) |
+| [Shelly plug](https://shelly-api-docs.shelly.cloud/gen2/) | Wall power metering (local API, no cloud) |
 | [Speedtest Tracker](https://github.com/alexjustesen/speedtest-tracker) | Internet speed history |
 | [Suwayomi](https://github.com/Suwayomi/Suwayomi-Server) | Manga library and reader server (Mihon extensions) |
 | [Tailscale](https://tailscale.com) | VPN for reaching services away from home |

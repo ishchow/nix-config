@@ -516,11 +516,88 @@
       "panels": []
     },
     {
+      "id": 41,
+      "type": "stat",
+      "title": "Wall power",
+      "description": "What the whole server draws from the wall, measured by the Shelly plug it's plugged into (anything else on that plug counts too). Empty when the plug can't be read.",
+      "gridPos": { "x": 0, "y": 76, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(wall_power_watts)" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "suffix: W", "decimals": 1 }, "overrides": [] },
+      "options": { "colorMode": "none", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 42,
+      "type": "stat",
+      "title": "Wall power, 24h average",
+      "description": "Average wall power over the last 24 hours. × 8.76 = kWh per year.",
+      "gridPos": { "x": 6, "y": 76, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(avg_over_time(wall_power_watts[24h]))", "instant": true }
+      ],
+      "fieldConfig": { "defaults": { "unit": "suffix: W", "decimals": 1 }, "overrides": [] },
+      "options": { "colorMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 43,
+      "type": "stat",
+      "title": "Energy per year (estimate)",
+      "description": "The 24h average wall power, kept up for a year: W × 8760 h ÷ 1000. Multiply by your price per kWh for the yearly cost.",
+      "gridPos": { "x": 12, "y": 76, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(avg_over_time(wall_power_watts[24h])) * 8.76", "instant": true }
+      ],
+      "fieldConfig": { "defaults": { "unit": "suffix: kWh", "decimals": 0 }, "overrides": [] },
+      "options": { "colorMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 44,
+      "type": "stat",
+      "title": "Mains voltage",
+      "description": "Voltage at the outlet, from the Shelly plug. US nominal is 120 V; ANSI C84.1 allows 114–126 V at the service entrance.",
+      "gridPos": { "x": 18, "y": 76, "w": 6, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(wall_voltage_volts)" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: V",
+          "decimals": 1,
+          "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "green", "value": 114 }, { "color": "red", "value": 126 } ] }
+        },
+        "overrides": []
+      },
+      "options": { "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
+      "id": 45,
+      "type": "timeseries",
+      "title": "Wall vs CPU power",
+      "description": "Wall power (Shelly plug), CPU package power (RAPL), and the rest of the machine: wall minus package, i.e. RAM, NVMe, board, fan and PSU losses. Wall power is averaged over 5 minutes, like the package rate, so the difference lines up.",
+      "gridPos": { "x": 0, "y": 80, "w": 24, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(avg_over_time(wall_power_watts[5m]))", "legendFormat": "wall" },
+        { "refId": "B", "expr": "sum(rate(node_rapl_package_joules_total[5m]))", "legendFormat": "CPU package" },
+        { "refId": "C", "expr": "sum(avg_over_time(wall_power_watts[5m])) - sum(rate(node_rapl_package_joules_total[5m]))", "legendFormat": "rest of machine" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "suffix: W", "decimals": 1, "min": 0, "custom": { "lineWidth": 2 } },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["mean", "lastNotNull"] }, "tooltip": { "mode": "multi" } }
+    },
+    {
       "id": 29,
       "type": "stat",
       "title": "CPU package power",
       "description": "Power the CPU package (cores, iGPU, memory controller) draws, by its own RAPL estimate. Wall power is higher: RAM, the NVMe, fans and PSU losses come on top.",
-      "gridPos": { "x": 0, "y": 76, "w": 4, "h": 4 },
+      "gridPos": { "x": 0, "y": 88, "w": 4, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         { "refId": "A", "expr": "sum(rate(node_rapl_package_joules_total[5m]))" }
@@ -533,7 +610,7 @@
       "type": "stat",
       "title": "Package power, 24h average",
       "description": "Average CPU package power over the last 24 hours. Multiply by 8.76 for kWh per year (package only, not wall power).",
-      "gridPos": { "x": 4, "y": 76, "w": 4, "h": 4 },
+      "gridPos": { "x": 4, "y": 88, "w": 4, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         { "refId": "A", "expr": "avg_over_time(sum(rate(node_rapl_package_joules_total[5m]))[24h:1m])", "instant": true }
@@ -546,7 +623,7 @@
       "type": "stat",
       "title": "Time in deepest idle state",
       "description": "Share of CPU time, averaged over all threads, spent in C2: the deepest idle state the kernel can pick on this CPU (acpi_idle offers POLL, C1, C2). The package can only drop into its own low-power states while the cores sit here, so higher is better on a mostly idle server.",
-      "gridPos": { "x": 8, "y": 76, "w": 4, "h": 4 },
+      "gridPos": { "x": 8, "y": 88, "w": 4, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         { "refId": "A", "expr": "sum(rate(cpuidle_state_time_seconds_total{state=\"C2\"}[5m])) / count(count by (cpu) (cpuidle_state_time_seconds_total))" }
@@ -567,7 +644,7 @@
       "type": "stat",
       "title": "Wakeups per second",
       "description": "How often a CPU thread leaves idle, summed over all threads (idle-state entries per second). Each wakeup costs energy and cuts short deep idle; a jump usually means a service started polling. Fewer is better.",
-      "gridPos": { "x": 12, "y": 76, "w": 4, "h": 4 },
+      "gridPos": { "x": 12, "y": 88, "w": 4, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         { "refId": "A", "expr": "sum(rate(cpuidle_state_entries_total[5m]))" }
@@ -580,7 +657,7 @@
       "type": "stat",
       "title": "CPU frequency",
       "description": "Average clock across threads, as cpufreq reports it (acpi-cpufreq, schedutil governor). 1.6 GHz is the lowest P-state; it boosts above 3.2 GHz under load.",
-      "gridPos": { "x": 16, "y": 76, "w": 4, "h": 4 },
+      "gridPos": { "x": 16, "y": 88, "w": 4, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         { "refId": "A", "expr": "avg(node_cpu_scaling_frequency_hertz)" }
@@ -593,7 +670,7 @@
       "type": "stat",
       "title": "CPU temperature",
       "description": "Tctl from k10temp, the CPU's control temperature.",
-      "gridPos": { "x": 20, "y": 76, "w": 4, "h": 4 },
+      "gridPos": { "x": 20, "y": 88, "w": 4, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         { "refId": "A", "expr": "max(node_hwmon_temp_celsius and on (chip) node_hwmon_chip_names{chip_name=\"k10temp\"})" }
@@ -612,7 +689,7 @@
       "type": "timeseries",
       "title": "CPU power vs load",
       "description": "CPU package power by RAPL (cores, iGPU, memory controller, I/O). CPU busy (right axis) shows how much work that power bought. A high floor while busy stays near 0 is idle waste. There's no per-core line: on this Zen 1 CPU the kernel's RAPL \"core\" counter reads a single core, not all four.",
-      "gridPos": { "x": 0, "y": 80, "w": 12, "h": 8 },
+      "gridPos": { "x": 0, "y": 92, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         { "refId": "A", "expr": "sum(rate(node_rapl_package_joules_total[5m]))", "legendFormat": "package" },
@@ -631,7 +708,7 @@
       "type": "timeseries",
       "title": "Idle states",
       "description": "Where CPU time goes, averaged over all threads, stacked to 100%: running, POLL (busy-wait, costly), C1 (clock halted, quick to wake) and C2 (deepest, cores power-gated). The kernel picks a shallower state when it expects a wakeup soon, so frequent wakeups push time out of C2.",
-      "gridPos": { "x": 12, "y": 80, "w": 12, "h": 8 },
+      "gridPos": { "x": 12, "y": 92, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         { "refId": "A", "expr": "1 - sum(rate(cpuidle_state_time_seconds_total[5m])) / count(count by (cpu) (cpuidle_state_time_seconds_total))", "legendFormat": "running" },
@@ -648,7 +725,7 @@
       "type": "timeseries",
       "title": "Wakeups per second by idle state",
       "description": "Idle-state entries per second, summed over all threads, by the state the CPU went into. Compare with the error logs and request rate above to find what keeps waking it.",
-      "gridPos": { "x": 0, "y": 88, "w": 12, "h": 8 },
+      "gridPos": { "x": 0, "y": 100, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         { "refId": "A", "expr": "sum by (state) (rate(cpuidle_state_entries_total[5m]))", "legendFormat": "{{state}}" }
@@ -664,7 +741,7 @@
       "type": "timeseries",
       "title": "CPU frequency and temperature",
       "description": "Average and fastest thread clock (left), and Tctl temperature (right).",
-      "gridPos": { "x": 12, "y": 88, "w": 12, "h": 8 },
+      "gridPos": { "x": 12, "y": 100, "w": 12, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         { "refId": "A", "expr": "avg(node_cpu_scaling_frequency_hertz)", "legendFormat": "average clock" },

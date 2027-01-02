@@ -279,6 +279,17 @@ in
                 for = "5m";
                 summary = "Prometheus can't scrape {{ $labels.job }}.";
               })
+              # Gatus catches the plug going offline; this also catches
+              # reads failing while it's online, e.g. a wrong password.
+              (rule {
+                uid = "wall-plug-down";
+                title = "Wall power plug unreadable";
+                expr = "wall_plug_up";
+                op = "lt";
+                threshold = 1;
+                for = "15m";
+                summary = "shelly-power can't read the Shelly plug. Check `journalctl -u shelly-power` and that `shelly_password` matches the plug's password.";
+              })
               # NVMe health, from smartctl_exporter (prometheus.nix).
               (rule {
                 uid = "drive-problem";
