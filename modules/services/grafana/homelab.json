@@ -520,7 +520,7 @@
       "type": "stat",
       "title": "Wall power",
       "description": "What the whole server draws from the wall, measured by the Shelly plug it's plugged into (anything else on that plug counts too). Empty when the plug can't be read.",
-      "gridPos": { "x": 0, "y": 76, "w": 6, "h": 4 },
+      "gridPos": { "x": 0, "y": 76, "w": 5, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         { "refId": "A", "expr": "sum(wall_power_watts)" }
@@ -533,7 +533,7 @@
       "type": "stat",
       "title": "Wall power, 24h average",
       "description": "Average wall power over the last 24 hours. × 8.76 = kWh per year.",
-      "gridPos": { "x": 6, "y": 76, "w": 6, "h": 4 },
+      "gridPos": { "x": 5, "y": 76, "w": 5, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         { "refId": "A", "expr": "sum(avg_over_time(wall_power_watts[24h]))", "instant": true }
@@ -545,8 +545,8 @@
       "id": 43,
       "type": "stat",
       "title": "Energy per year (estimate)",
-      "description": "The 24h average wall power, kept up for a year: W × 8760 h ÷ 1000. Multiply by your price per kWh for the yearly cost.",
-      "gridPos": { "x": 12, "y": 76, "w": 6, "h": 4 },
+      "description": "The 24h average wall power, kept up for a year: W × 8760 h ÷ 1000.",
+      "gridPos": { "x": 10, "y": 76, "w": 5, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         { "refId": "A", "expr": "sum(avg_over_time(wall_power_watts[24h])) * 8.76", "instant": true }
@@ -555,11 +555,24 @@
       "options": { "colorMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
     },
     {
+      "id": 46,
+      "type": "stat",
+      "title": "Cost per year (estimate)",
+      "description": "Energy per year × $0.1417 per kWh. Each watt of constant draw costs about $1.24 a year. To change the price, edit the 0.1417 in this panel's query in modules/services/grafana/homelab.json.",
+      "gridPos": { "x": 15, "y": 76, "w": 5, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "sum(avg_over_time(wall_power_watts[24h])) * 8.76 * 0.1417", "instant": true }
+      ],
+      "fieldConfig": { "defaults": { "unit": "currencyUSD", "decimals": 2 }, "overrides": [] },
+      "options": { "colorMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } }
+    },
+    {
       "id": 44,
       "type": "stat",
       "title": "Mains voltage",
       "description": "Voltage at the outlet, from the Shelly plug. US nominal is 120 V; ANSI C84.1 allows 114–126 V at the service entrance.",
-      "gridPos": { "x": 18, "y": 76, "w": 6, "h": 4 },
+      "gridPos": { "x": 20, "y": 76, "w": 4, "h": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         { "refId": "A", "expr": "sum(wall_voltage_volts)" }
