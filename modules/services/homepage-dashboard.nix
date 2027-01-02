@@ -77,7 +77,7 @@
           }
           {
             OpenCloud = {
-              icon = "opencloud.png";
+              icon = "sh-opencloud.png";
               href = "https://cloud.ishaat.party";
               description = "Files";
             };
