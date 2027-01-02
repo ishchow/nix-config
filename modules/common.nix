@@ -7,6 +7,15 @@
   # Flakes and the new nix CLI.
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
+  # Weekly GC: drop generations older than 30 days (recent ones stay for
+  # rollback), then free their store paths. Also dedupe the store weekly.
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 30d";
+  };
+  nix.optimise.automatic = true;
+
   # Allow unfree packages (e.g. claude-code).
   nixpkgs.config.allowUnfree = true;
 
