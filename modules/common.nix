@@ -1,5 +1,5 @@
 # Settings shared by every server in this flake.
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
   imports = [ ./sops.nix ];
@@ -7,13 +7,22 @@
   # Flakes and the new nix CLI.
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
-  # Weekly GC: drop generations older than 30 days (recent ones stay for
-  # rollback), then free their store paths. Also dedupe the store weekly.
+  # Everything builds from the flake, so drop legacy channels and NIX_PATH.
+  # `nix-shell -p` / `<nixpkgs>` stop working; use `nix shell nixpkgs#foo`.
+  nix.channel.enable = false;
+
+  # Weekly GC: keep the 10 newest system generations (matches the boot menu's
+  # configurationLimit), however old they are, so a rollback target is always
+  # there even after months without changes. nix-collect-garbage can only
+  # prune by age, so trim the profile by count first, then let GC free the
+  # store paths nothing references anymore. Also dedupe the store weekly.
   nix.gc = {
     automatic = true;
     dates = "weekly";
-    options = "--delete-older-than 30d";
   };
+  systemd.services.nix-gc.preStart = ''
+    ${config.nix.package}/bin/nix-env --profile /nix/var/nix/profiles/system --delete-generations +10
+  '';
   nix.optimise.automatic = true;
 
   # Allow unfree packages (e.g. claude-code).
