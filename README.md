@@ -17,6 +17,7 @@ Mainly inspired by this [nix config repo](https://git.notthebe.ee/notthebee/nix-
 | [FreshRSS](https://freshrss.org) | RSS reader |
 | [Gatus](https://gatus.io) | Status page and uptime checks |
 | [Grafana](https://grafana.com) | Dashboards for metrics and logs |
+| [hd-idle](https://github.com/adelolmo/hd-idle) | Spins the USB backup drive down when idle |
 | [Homepage](https://gethomepage.dev) | Dashboard linking the services |
 | [Immich](https://immich.app) | Photos and videos |
 | [Kavita](https://www.kavitareader.com) | Reading library (PDFs, ebooks, comics) |

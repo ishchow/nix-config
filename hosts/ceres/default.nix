@@ -18,6 +18,7 @@
       ../../modules/services/freshrss.nix
       ../../modules/services/gatus.nix
       ../../modules/services/grafana.nix
+      ../../modules/services/hd-idle.nix
       ../../modules/services/homepage-dashboard.nix
       ../../modules/services/immich.nix
       ../../modules/services/kavita.nix
