@@ -41,6 +41,28 @@
   # nixos-generate-config no longer detects on the running system.
   boot.initrd.availableKernelModules = [ "usb_storage" "sd_mod" ];
 
+  # The Intel Wireless-AC 9260 (Wi-Fi + Bluetooth) goes unused: the network
+  # is on Ethernet and nothing uses Bluetooth. The BIOS can't turn it off,
+  # so block both radios at boot. After NetworkManager, so its saved radio
+  # state can't turn Wi-Fi back on; `nmcli radio wifi off` also sets that
+  # saved state to off, so the two agree. Undo for a session with
+  # `rfkill unblock all` and `nmcli radio wifi on`. Blacklisting iwlwifi
+  # instead could leave the card without a driver to put it in a low-power
+  # state.
+  systemd.services.rfkill-block-radios = {
+    description = "Turn off the unused Wi-Fi and Bluetooth radios";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "NetworkManager.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = [
+        "${pkgs.util-linux}/bin/rfkill block wlan bluetooth"
+        "${pkgs.networkmanager}/bin/nmcli radio wifi off"
+      ];
+    };
+  };
+
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
