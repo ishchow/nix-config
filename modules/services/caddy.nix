@@ -75,8 +75,8 @@
 
       # NutriTrace (nutritrace.nix). The account comes from config, so block
       # sign-up from outside.
-      @fitness host fitness.ishaat.party
-      handle @fitness {
+      @nutrition host nutrition.ishaat.party
+      handle @nutrition {
         respond /api/auth/register 403
         reverse_proxy 127.0.0.1:3010
       }

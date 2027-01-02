@@ -98,9 +98,9 @@
           }
           {
             NutriTrace = {
-              icon = "mdi-heart-pulse";
-              href = "https://fitness.ishaat.party";
-              description = "Fitness and nutrition";
+              icon = "mdi-food-apple";
+              href = "https://nutrition.ishaat.party";
+              description = "Nutrition and wellness";
             };
           }
           {

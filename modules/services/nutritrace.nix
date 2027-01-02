@@ -1,7 +1,7 @@
 # NutriTrace: fitness and nutrition tracker. Food diary, plus steps, sleep,
 # heart rate and weight that its Android app reads from Health Connect (where
 # the Fitbit app writes them) and pushes here. https://traceapps.github.io/docs/
-# Port 3010 stays closed; reach it via https://fitness.ishaat.party (caddy.nix).
+# Port 3010 stays closed; reach it via https://nutrition.ishaat.party (caddy.nix).
 #
 # Runs upstream's container under Podman, as the unprivileged `nutritrace`
 # user (uid/gid 3010). The image is fetched into the Nix store at build time
@@ -68,7 +68,7 @@ in
     environment = {
       DB_PATH = "/data/db/nutritrace.db";
       UPLOADS_PATH = "/data/uploads";
-      PUBLIC_URL = "https://fitness.ishaat.party";
+      PUBLIC_URL = "https://nutrition.ishaat.party";
       TZ = config.time.timeZone;
     };
   };
